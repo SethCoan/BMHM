@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Карта гостя и конструктор миксов</title>
+  <script src="https://telegram.org"></script>/js/telegram-web-app.js
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Кальян Микс">
+  <meta name="theme-color" content="#121216">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%238b5cf6'/><text x='50' y='68' font-size='55' text-anchor='middle'>💨</text></svg>">
+  <style>
+    :root { --bg: #121216; --card: #1c1c24; --accent: #8b5cf6; --green: #10b981; --red: #ef4444; --text: #f4f4f5; --muted: #a1a1aa; --border: #2e2e3a; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: var(--bg); color: var(--text); padding: 16px; max-width: 540px; margin: 0 auto; }
+    header { margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    h1 { font-size: 19px; font-weight: 700; }
+    .hdr-btns { display: flex; gap: 6px; align-items: center; }
+    .btn-mini { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 7px 10px; border-radius: 9px; font-size: 12px; cursor: pointer; }
+    .btn-mini:hover { border-color: var(--accent); }
+    .section { margin-bottom: 20px; }
+    .section-title { font-size: 14px; color: var(--muted); margin-bottom: 8px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+    .section-title-flex { display: flex; justify-content: space-between; align-items: center; }
+    input[type="text"], input[type="number"], select { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 11px; border-radius: 11px; font-size: 14px; outline: none; width: 100%; }
+    input:focus, select:focus { border-color: var(--accent); }
+    .discount-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 8px; }
+    .options-grid, .tags-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .tags-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .tags-grid-7 { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+    .strength-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .strength-top { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+    input[type="range"] { flex: 1; accent-color: var(--accent); height: 6px; }
+    .strength-badge { background: var(--accent); color: #fff; font-weight: 700; font-size: 16px; min-width: 44px; text-align: center; padding: 6px 8px; border-radius: 10px; }
+    .strength-labels { display: flex; justify-content: space-between; gap: 4px; text-align: center; }
+    .s-label { flex: 1; font-size: 10px; color: var(--muted); line-height: 1.25; padding: 4px 2px; border-radius: 6px; background: transparent; border: 1px solid transparent; cursor: pointer; }
+    .s-label.active { color: #fff; font-weight: 700; background: rgba(139, 92, 246, 0.35); border-color: var(--accent); }
+    .btn-option { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 10px 4px; border-radius: 11px; font-size: 12px; cursor: pointer; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .btn-option.active { background: rgba(139, 92, 246, 0.25); border-color: var(--accent); color: #fff; font-weight: 600; }
+    .sub-brands-box { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .sub-brand-card { background: var(--card); border: 1px solid var(--accent); border-radius: 12px; padding: 10px; }
+    .sub-brand-title { font-size: 12px; color: #c4b5fd; font-weight: 600; margin-bottom: 7px; }
+    .sub-brand-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+    .btn-sub { background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 7px 11px; border-radius: 9px; font-size: 12px; cursor: pointer; }
+    .btn-sub.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+    .bowl-box, .setup-card { margin-top: 10px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .bowl-add-row { display: grid; grid-template-columns: 1fr 68px 42px; gap: 6px; margin-top: 8px; }
+    .btn-add { background: var(--accent); color: #fff; border: none; border-radius: 10px; font-size: 20px; font-weight: 700; cursor: pointer; }
+    .bowl-item { background: var(--bg); border: 1px solid var(--border); padding: 8px 10px; border-radius: 9px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; margin-top: 6px; }
+    .pct-badge { font-size: 11px; padding: 2px 7px; border-radius: 6px; font-weight: 700; }
+    .pct-ok { background: rgba(16, 185, 129, 0.2); color: var(--green); }
+    .pct-warn { background: rgba(239, 68, 68, 0.2); color: var(--red); }
+    .quick-search-wrap { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+    .quick-results { max-height: 190px; overflow-y: auto; background: var(--bg); border: 1px solid var(--border); border-radius: 9px; margin-top: 6px; display: none; }
+    .quick-results.open { display: block; }
+    .q-item { padding: 8px 10px; font-size: 12px; border-bottom: 1px solid var(--border); cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .q-item:hover { background: rgba(139, 92, 246, 0.15); }
+    .custom-add-box { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); gap: 6px; flex-direction: column; }
+    .sub-lbl { font-size: 11px; color: var(--muted); font-weight: 600; margin: 10px 0 5px; text-transform: uppercase; }
+    .sub-lbl:first-child { margin-top: 0; }
+    .group-cat { font-size: 11px; color: #c4b5fd; margin: 6px 0 4px; font-weight: 600; }
+    .btn-primary { width: 100%; background: var(--accent); color: #fff; border: none; padding: 14px; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; margin-bottom: 24px; }
+    .saved-item { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: flex-start; }
+    .saved-info { font-size: 13px; line-height: 1.45; width: 100%; }
+    .saved-header { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; flex-wrap: wrap; }
+    .badge { font-size: 11px; padding: 2px 6px; border-radius: 6px; background: #2e2e3a; color: #d4d4d8; }
+    .badge.disc { background: rgba(16, 185, 129, 0.2); color: var(--green); font-weight: 600; }
+    .saved-brands { color: #c4b5fd; font-size: 12px; margin-top: 4px; }
+    .saved-meta { color: var(--muted); font-size: 11px; margin-top: 4px; }
+    .btn-del { background: none; border: none; color: #71717a; font-size: 18px; cursor: pointer; padding: 0 4px; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 99; }
+    .modal-bg.open { display: flex; }
+    .modal-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; max-width: 480px; width: 100%; max-height: 88vh; overflow-y: auto; }
+    pre.gs-code { background: var(--bg); border: 1px solid var(--border); padding: 10px; border-radius: 8px; font-size: 11px; overflow-x: auto; color: #c4b5fd; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>💨 Карта гостя и микс</h1>
+    <div class="hdr-btns">
+      <button type="button" class="btn-mini" onclick="syncFromGoogle()">🔄 Синхр.</button>
+      <button type="button" class="btn-mini" onclick="toggleGsModal(true)">⚙️ Таблица</button>
+    </div>
+  </header>
+  <div class="section">
+    <div class="section-title">1. Данные гостя</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <input type="text" id="guestInput" placeholder="Имя гостя (напр. Алексей)">
+      <input type="text" id="masterInput" list="mastersDatalist" placeholder="Мастер (кто забил)">
+      <datalist id="mastersDatalist"></datalist>
+    </div>
+    <div class="sub-lbl" style="margin-top:10px;">Скидка гостя</div>
+    <div class="discount-grid" id="discountGroup">
+      <button type="button" class="btn-option active" data-val="0%">0%</button>
+      <button type="button" class="btn-option" data-val="5%">5%</button>
+      <button type="button" class="btn-option" data-val="10%">10%</button>
+      <button type="button" class="btn-option" data-val="15%">15%</button>
+      <button type="button" class="btn-option" data-val="20%">20%</button>
+    </div>
+    <input type="text" id="guestDescInput" placeholder="Описание гостя (какой кальян любит, особенности...)" style="margin-top:8px;">
+  </div>
+
+  <div class="section">
+    <div class="section-title section-title-flex">
+      <span>2. Крепость</span>
+      <span id="strengthTextTitle" style="color: var(--accent); font-size: 12px;">Средний (5)</span>
+    </div>
+    <div class="strength-card">
+      <div class="strength-top">
+        <input type="range" id="strengthSlider" min="1" max="10" step="1" value="5" oninput="updateStrength(this.value)">
+        <div class="strength-badge" id="strengthVal">5</div>
+      </div>
+      <div class="strength-labels">
+        <div class="s-label" id="lbl-light" onclick="setStrength(2)">Лёгкий<br>(1–3)</div>
+        <div class="s-label" id="lbl-below" onclick="setStrength(4)">Ниже сред.<br>(4)</div>
+        <div class="s-label active" id="lbl-medium" onclick="setStrength(5)">Средний<br>(5–6)</div>
+        <div class="s-label" id="lbl-above" onclick="setStrength(7)">Выше сред.<br>(7–8)</div>
+        <div class="s-label" id="lbl-strong" onclick="setStrength(9)">Крепко<br>(9–10)</div>
+      </div>
+    </div>
+
+    <div class="section-title section-title-flex" style="margin-top: 12px;">
+      <span>Баланс кисло / сладко</span>
+      <span id="tasteBalanceTitle" style="color: var(--accent); font-size: 12px;">Кисло-сладко</span>
+    </div>
+    <div class="strength-card">
+      <div class="strength-top">
+        <input type="range" id="tasteBalanceSlider" min="1" max="5" step="1" value="3" oninput="updateTasteBalance(this.value)">
+      </div>
+      <div class="strength-labels">
+        <div class="s-label" id="tb-1" onclick="setTasteBalance(1)">Кисло</div>
+        <div class="s-label" id="tb-2" onclick="setTasteBalance(2)">Кисло &gt; Сладко</div>
+        <div class="s-label active" id="tb-3" onclick="setTasteBalance(3)">Кисло-сладко</div>
+        <div class="s-label" id="tb-4" onclick="setTasteBalance(4)">Сладко &gt; Кисло</div>
+        <div class="s-label" id="tb-5" onclick="setTasteBalance(5)">Сладко</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">3. Вкусы (любое количество)</div>
+    <div class="tags-grid-3" id="flavorsGroup"></div>
+  </div>
+  <div class="section">
+    <div class="section-title">4. Бренды и сборка чаши (<span id="totalFlavorsBadge">0</span> вкусов)</div>
+    <div class="tags-grid-3" id="brandsGroup"></div>
+    <div class="sub-brands-box" id="subBrandsBox"></div>
+    <div class="bowl-box">
+      <div class="section-title-flex">
+        <span style="font-size:12px;font-weight:600;color:#c4b5fd;">Чаша (выбор вкуса и %):</span>
+        <span id="pctBadge" class="pct-badge pct-warn">0% / 100%</span>
+      </div>
+      <div class="bowl-add-row">
+        <select id="flavorSelect"></select>
+        <input type="number" id="pctInput" value="50" min="5" max="100" step="5">
+        <button type="button" class="btn-add" onclick="addToBowl()">+</button>
+      </div>
+      <div id="bowlList"></div>
+
+      <div class="quick-search-wrap">
+        <input type="text" id="quickSearchInp" placeholder="🔍 Быстрый поиск по вкусу или бренду..." oninput="handleQuickSearch(this.value)">
+        <div class="quick-results" id="quickResults"></div>
+      </div>
+
+      <button type="button" style="background:none;border:none;color:var(--accent);font-size:12px;margin-top:10px;cursor:pointer;" onclick="toggleCustomForm()">+ Добавить свой вкус в базу</button>
+      <div class="custom-add-box" id="customAddBox">
+        <input type="text" id="customBrandInp" list="brandListData" placeholder="Бренд (выберите или введите новый)">
+        <datalist id="brandListData"></datalist>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+          <input type="text" id="customLineInp" placeholder="Линейка (необяз.)">
+          <select id="customCatSel"></select>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr auto;gap:6px;">
+          <input type="text" id="customNameInp" placeholder="Название вкуса">
+          <button type="button" class="btn-add" style="padding:0 12px;font-size:13px;" onclick="saveCustomFlavor()">ОК</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">5. Холод / Мята (можно оба)</div>
+    <div class="options-grid" id="coolGroup">
+      <button type="button" class="btn-option active" id="coolNoneBtn" data-val="Без холода">Нет</button>
+      <button type="button" class="btn-option cool-opt" data-val="Холодок">Холодок</button>
+      <button type="button" class="btn-option cool-opt" data-val="Мята">Мята</button>
+    </div>
+  </div>
+  <div class="section">
+    <div class="section-title">6. Чаша, забивка и жар</div>
+    <div class="setup-card">
+      <div class="sub-lbl">Форм-фактор чаши</div>
+      <div class="group-cat">Прямоток</div>
+      <div class="tags-grid-3 bowl-type-group">
+        <button type="button" class="btn-option active" data-val="Прямоток: Классика">Классика</button>
+        <button type="button" class="btn-option" data-val="Прямоток: Турка">Турка</button>
+        <button type="button" class="btn-option" data-val="Прямоток: Убивашка">Убивашка</button>
+        <button type="button" class="btn-option" data-val="Прямоток: Эвил / Дьявол">Эвил / Дьявол</button>
+        <button type="button" class="btn-option" data-val="Прямоток: Бочка / Олдскул">Бочка / Олдскул</button>
+      </div>
+      <div class="group-cat">Фанел</div>
+      <div class="tags-grid-4 bowl-type-group">
+        <button type="button" class="btn-option" data-val="Фанел: Классик">Классик</button>
+        <button type="button" class="btn-option" data-val="Фанел: Элиен">Элиен</button>
+        <button type="button" class="btn-option" data-val="Фанел: Гармония">Гармония</button>
+        <button type="button" class="btn-option" data-val="Фанел: Башня / Бурдж">Башня / Бурдж</button>
+      </div>
+      <div class="group-cat">Комбо</div>
+      <div class="tags-grid-3 bowl-type-group">
+        <button type="button" class="btn-option" data-val="Комбо: Фортекс">Фортекс</button>
+        <button type="button" class="btn-option" data-val="Комбо: Фанел с прорезями">Фанел с прорезями</button>
+        <button type="button" class="btn-option" data-val="Комбо: Гибрид">Гибрид</button>
+      </div>
+
+      <div class="sub-lbl">Стиль забивки</div>
+      <div class="tags-grid-4" id="packGroup">
+        <button type="button" class="btn-option active" data-val="Отступ">Отступ</button>
+        <button type="button" class="btn-option" data-val="Лёгкое касание">Лёгкое касание</button>
+        <button type="button" class="btn-option" data-val="Касание">Касание</button>
+        <button type="button" class="btn-option" data-val="Оверпак">Оверпак</button>
+      </div>
+
+      <div class="sub-lbl">Формат курения</div>
+      <div class="tags-grid-4" id="heatGroup">
+        <button type="button" class="btn-option active" data-val="Колодка">Колодка</button>
+        <button type="button" class="btn-option" data-val="Фольга">Фольга</button>
+        <button type="button" class="btn-option" data-val="Граната">Граната</button>
+        <button type="button" class="btn-option" data-val="Фрукт">Фрукт</button>
+      </div>
+
+      <div class="sub-lbl">Расстановка угля</div>
+      <div class="tags-grid-7" id="coalGroup">
+        <button type="button" class="btn-option" data-val="1">1</button>
+        <button type="button" class="btn-option" data-val="1-2">1-2</button>
+        <button type="button" class="btn-option" data-val="2">2</button>
+        <button type="button" class="btn-option active" data-val="2-1">2-1</button>
+        <button type="button" class="btn-option" data-val="1-3">1-3</button>
+        <button type="button" class="btn-option" data-val="1-4">1-4</button>
+        <button type="button" class="btn-option" data-val="2-2">2-2</button>
+      </div>
+    </div>
+  </div>
+
+  <button type="button" class="btn-primary" onclick="saveGuestMix()">+ Записать гостя и микс</button>
+
+  <div class="section">
+    <div class="section-title section-title-flex">
+      <span>История гостей (<span id="count">0</span>)</span>
+      <span id="syncStatus" style="font-size:11px;color:var(--accent);">Локально</span>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr auto auto;gap:6px;margin-bottom:10px;">
+      <input type="text" id="searchInput" placeholder="🔍 Поиск: имя, комментарий, мастер, дата/время..." oninput="renderSaved()">
+      <input type="date" id="dateFilterInput" onchange="renderSaved()" style="background:var(--card);border:1px solid var(--border);color:var(--text);padding:8px;border-radius:11px;font-size:12px;">
+      <button type="button" class="btn-mini" onclick="clearDateFilter()" title="Сбросить дату">✕</button>
+    </div>
+    <div id="savedList"></div>
+  </div>
+
+  <div class="modal-bg" id="gsModal">
+    <div class="modal-card">
+      <div class="section-title-flex" style="margin-bottom:10px;">
+        <strong>⚙️ Синхронизация с Google Таблицей</strong>
+        <button type="button" class="btn-mini" onclick="toggleGsModal(false)">✕</button>
+      </div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:8px;">Ссылка веб-приложения Google Apps Script (заканчивается на <b>/exec</b>):</p>
+      <input type="text" id="gsUrlInp" placeholder="https://google.com" style="margin-bottom:8px;">
+      <div style="display:flex;gap:8px;margin-bottom:10px;">
+        <button type="button" class="btn-mini" style="background:var(--accent);border-color:var(--accent);" onclick="saveGsUrl()">Сохранить и синхр.</button>
+        <button type="button" class="btn-mini" onclick="copyGsCode()">📋 Код для Apps Script</button>
+      </div>
+      <details style="font-size:12px;color:var(--muted);">
+        <summary style="cursor:pointer;color:#c4b5fd;">Инструкция и скрипт для таблицы</summary>
+        <p style="margin-top:6px;">1. Создайте Google Таблицу с листом <b>Guests</b>.<br>2. Откройте <b>Расширения → Apps Script</b>, вставьте код ниже.<br>3. Нажмите <b>Начать развертывание → Веб-приложение</b>, доступ: <b>Все</b>.</p>
+        <pre class="gs-code" id="gsCodePre">const SHEET = 'Guests';
+function doGet() {
+  const s = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET);
+  if (!s) return out({status:'error'});
+  const rows = s.getDataRange().getValues().slice(1);
+  const items = rows.map(r => { try { return JSON.parse(r[11]); } catch(e) { return null; } }).filter(Boolean);
+  return out({status:'ok', items: items.reverse()});
+}
+function doPost(e) {
+  const s = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET);
+  const d = JSON.parse(e.postData.contents);
+  if (d.action === 'delete') {
+    const v = s.getDataRange().getValues();
+    for (let i = v.length - 1; i >= 1; i--) if (String(v[i][0]) === String(d.id)) s.deleteRow(i + 1);
+    return out({status:'ok'});
+  }
+  const m = d.item;
+  if (s.getLastRow() === 0) s.appendRow(['ID','Время','Имя','Мастер','Скидка','Описание','Крепость и баланс','Вкусы','Чаша','Холод','Забивка/Жар','JSON']);
+  s.appendRow([m.id, m.time, m.name, m.master || '', m.discount, m.desc, m.strength, m.flavors, m.brands, m.cool, m.setup, JSON.stringify(m)]);
+  return out({status:'ok'});
+}
+function out(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }</pre>
+      </details>
+    </div>
+  </div>
+<script>
+  const FLAVORS_15 = [
+    "Ягоды", "Цитрусы", "Тропики", "Фрукты", "Десерты",
+    "Травы", "Цветы", "Алкоголь", "Чай", "Гастрономия",
+    "Специи", "Парфюм", "Безарома", "Орехи", "Прочее"
+  ];
+
+  const BRANDS_24 = [
+    "Afzal", "Antogonist", "BlackBurn", "Bonche", "Chabacco", "Darkside",
+    "Deus", "Dogma", "Element", "Jent", "Musthave", "Overdose",
+    "Oven", "Palitra", "Satyr", "Sebero", "Starline", "Tangiers",
+    "Trofimoff's", "WTO", "База", "Наш", "Сарма", "Хулиган"
+  ];
+  const BRAND_LINES = {
+    "Darkside": ["Классика", "Sabotage", "Experience"],
+    "Deus": ["Классика", "Parfume", "Cigar"],
+    "Element": ["Вода", "Воздух", "Земля"],
+    "Jent": ["Классика", "Алкогольная", "Травяная", "Cigar"],
+    "Palitra": ["Классика", "Heavy", "Limited"],
+    "Satyr": ["Классика", "Platinum", "Brilliant", "Old School"],
+    "Sebero": ["Классика", "Black", "Гид", "Cigar"],
+    "Tangiers": ["Noir", "Burley", "F-Line", "Birquq"],
+    "Trofimoff's": ["Burley", "Terror", "No aroma", "Cigar"],
+    "WTO": ["Dominicana", "Caribbean", "Nicaraguan", "Italy", "Tanzania", "Ultimate Organic"],
+    "База": ["Полегче", "Покрепче"],
+    "Наш": ["White", "Black", "Bliss", "Cigar"],
+    "Сарма": ["Классика", "360 легкая", "360 крепкая"],
+    "Хулиган": ["Классика", "Поп", "Хард", "Зомби", "Зомби Hard"]
+  };
+  const BASE_TOBACCOS = [
+    {b:"Afzal",l:"",n:"4 Seasons (Цитрус-ягоды)",c:"Цитрусы"},{b:"Afzal",l:"",n:"Bombay Pan Masala",c:"Специи"},{b:"Afzal",l:"",n:"Cranberry (Клюква)",c:"Ягоды"},{b:"Afzal",l:"",n:"Crush Ice (Лёд)",c:"Прочее"},{b:"Afzal",l:"",n:"Double Apple (Двойное яблоко)",c:"Фрукты"},{b:"Afzal",l:"",n:"Earl Grey (Бергамот)",c:"Чай"},{b:"Afzal",l:"",n:"Ecstasy (Ягодный микс)",c:"Ягоды"},{b:"Afzal",l:"",n:"Gingerelle (Имбирный эль)",c:"Специи"},{b:"Afzal",l:"",n:"Guarana (Гуарана)",c:"Тропики"},{b:"Afzal",l:"",n:"Kesar Pan",c:"Специи"},{b:"Afzal",l:"",n:"Kiwi Fusion (Киви)",c:"Тропики"},{b:"Afzal",l:"",n:"Lime-Lemon (Лайм-лимон)",c:"Цитрусы"},{b:"Afzal",l:"",n:"Lychee (Личи)",c:"Тропики"},{b:"Afzal",l:"",n:"Ocean Mix (Ягоды-мята)",c:"Ягоды"},{b:"Afzal",l:"",n:"Orange (Апельсин)",c:"Цитрусы"},{b:"Afzal",l:"",n:"Pan Apple Splash",c:"Фрукты"},{b:"Afzal",l:"",n:"Pan Raas (Пряности-ментол)",c:"Специи"},{b:"Afzal",l:"",n:"Pan Twist",c:"Цитрусы"},{b:"Afzal",l:"",n:"Pudina (Индийская мята)",c:"Травы"},{b:"Afzal",l:"",n:"Red Cherry (Вишня)",c:"Ягоды"},{b:"Afzal",l:"",n:"Sweet Melon (Дыня)",c:"Фрукты"},
+    {b:"Antogonist",l:"",n:"Анис",c:"Специи"},{b:"Antogonist",l:"",n:"Бородинский хлеб",c:"Гастрономия"},{b:"Antogonist",l:"",n:"Гвоздика",c:"Специи"},{b:"Antogonist",l:"",n:"Глинтвейн",c:"Алкоголь"},{b:"Antogonist",l:"",n:"Каффир лайм",c:"Цитрусы"},{b:"Antogonist",l:"",n:"Корица",c:"Специи"},{b:"Antogonist",l:"",n:"Лаванда",c:"Цветы"},{b:"Antogonist",l:"",n:"Масала",c:"Специи"},{b:"Antogonist",l:"",n:"Мексиканский тако",c:"Гастрономия"},{b:"Antogonist",l:"",n:"Парфюм",c:"Парфюм"},{b:"Antogonist",l:"",n:"Прованские травы",c:"Травы"},{b:"Antogonist",l:"",n:"Розовый перец",c:"Специи"},{b:"Antogonist",l:"",n:"Чабрец",c:"Травы"},
+      {b:"BlackBurn",l:"",n:"Almond Icecream (Миндальное Мороженое)",c:"Десерты"},{b:"BlackBurn",l:"",n:"Ananas Shock (Кислый Ананас)",c:"Тропики"},{b:"BlackBurn",l:"",n:"Apple Shock (Кислое Зеленое Яблоко)",c:"Фрукты"},{b:"BlackBurn",l:"",n:"Bananini (Банан)",c:"Тропики"},{b:"BlackBurn",l:"",n:"Barberry Shock (Кислый Барбарис)",c:"Ягоды"},{b:"BlackBurn",l:"",n:"Basilik (Базилик)",c:"Травы"},{b:"BlackBurn",l:"",n:"Berry Halls (Ягодный холлс)",c:"Ягоды"},{b:"BlackBurn",l:"",n:"Berry Lemonade (Ягодный Лимонад)",c:"Ягоды"},{b:"BlackBurn",l:"",n:"BlackBerry Lemonade (Ежевичный лимонад)",c:"Ягоды"},{b:"BlackBurn",l:"",n:"Blackcola (Кола)",c:"Прочее"},{b:"BlackBurn",l:"",n:"Blueberry (Голубика)",c:"Ягоды"},{b:"BlackBurn",l:"",n:"Brownie (Брауни)",c:"Десерты"},{b:"BlackBurn",l:"",n:"Bubble Gum (Дынная Жвачка)",c:"Десерты"},{b:"BlackBurn",l:"",n:"Cane Mint (Тростниковая Мята)",c:"Травы"},{b:"BlackBurn",l:"",n:"Cherry Garden (Черешневый Сок)",c:"Ягоды"},{b:"BlackBurn",l:"",n:"Cherry Shock (Кислая Вишня)",c:"Ягоды"},{b:"BlackBurn",l:"",n:"Chupa Graper (Виноградный чупа-чупс)",c:"Ягоды"},{b:"BlackBurn",l:"",n:"Cranberry Shock (Кислая Клюква)",c:"Ягоды"},{b:"BlackBurn",l:"",n:"Creme Brulee (Десерт Крем-Брюле)",c:"Десерты"},{b:"BlackBurn",l:"",n:"Ekzo Mango (Сочное Манго)",c:"Тропики"},{b:"BlackBurn",l:"",n:"Elderberry Shock (Кислая Бузина)",c:"Ягоды"},{b:"BlackBurn",l:"",n:"Epic Yogurt (Черничный Йогурт)",c:"Десерты"},{b:"BlackBurn",l:"",n:"Etalon Melon (Медовая Дыня)",c:"Фрукты"},{b:"BlackBurn",l:"",n:"Famous Apple (Ледяное Зеленое Яблоко)",c:"Фрукты"},{b:"BlackBurn",l:"",n:"Feijoa Jam (Варенье из Фейхоа)",c:"Тропики"},{b:"BlackBurn",l:"",n:"Garnet (Гранат)",c:"Фрукты"},{b:"BlackBurn",l:"",n:"Gooseberry Shock (Кислый крыжовник)",c:"Ягоды"},{b:"BlackBurn",l:"",n:"Grapefruit (Грейпфрут)",c:"Цитрусы"},{b:"BlackBurn",l:"",n:"Green Tea (Зеленый Чай)",c:"Чай"},{b:"BlackBurn",l:"",n:"Haribon (Мармелад-кола)",c:"Десерты"},{b:"BlackBurn",l:"",n:"Iceberg (Арктический Лед)",c:"Прочее"},{b:"BlackBurn",l:"",n:"Irish Cream (Ирландский Крем)",c:"Алкоголь"},{b:"BlackBurn",l:"",n:"Juicy Smoothie (Тропический Смузи)",c:"Тропики"},{b:"BlackBurn",l:"",n:"KiwiStoner (Киви Смузи)",c:"Тропики"},{b:"BlackBurn",l:"",n:"Lemon Shock (Ультракислый Лимон)",c:"Цитрусы"},{b:"BlackBurn",l:"",n:"Lemon Sweets (Лимонные Леденцы)",c:"Цитрусы"},{b:"BlackBurn",l:"",n:"Lemon Waffles (Лимонные вафли)",c:"Десерты"},{b:"BlackBurn",l:"",n:"Lime Shock (Кислый лайм)",c:"Цитрусы"},{b:"BlackBurn",l:"",n:"Lulo (Луло)",c:"Тропики"},{b:"BlackBurn",l:"",n:"Malibu (Леденец Малибу)",c:"Прочее"},{b:"BlackBurn",l:"",n:"Melon Halls (Дынный Холс)",c:"Фрукты"},{b:"BlackBurn",l:"",n:"Mirinda (Мандариновая Газировка)",c:"Цитрусы"},{b:"BlackBurn",l:"",n:"Muesli (Фруктовые Мюсли)",c:"Десерты"},{b:"BlackBurn",l:"",n:"Nutella (Шоколадно-ореховая Паста)",c:"Орехи"},{b:"BlackBurn",l:"",n:"Original Popcorn (Оригинальный попкорн)",c:"Десерты"},{b:"BlackBurn",l:"",n:"Overdose (Лимон-лайм)",c:"Цитрусы"},{b:"BlackBurn",l:"",n:"Papaya v Obed (Папайя в Обед)",c:"Тропики"},{b:"BlackBurn",l:"",n:"Peach Killer (Бархатный Персик)",c:"Фрукты"},{b:"BlackBurn",l:"",n:"Peachberry (Земляника-Персик)",c:"Прочее"},{b:"BlackBurn",l:"",n:"Pear Lemonade (Грушевый Лимонад)",c:"Фрукты"},{b:"BlackBurn",l:"",n:"Pina Colada (Пина Колада)",c:"Алкоголь"},{b:"BlackBurn",l:"",n:"Pinapple Yogurt (Ананасовый Йогурт)",c:"Десерты"},{b:"BlackBurn",l:"",n:"Pineapple (Сочный Ананас)",c:"Тропики"},{b:"BlackBurn",l:"",n:"Pomelo (Помело)",c:"Цитрусы"},{b:"BlackBurn",l:"",n:"Raspberries (Лесная Малина)",c:"Ягоды"},{b:"BlackBurn",l:"",n:"Real P.F. (Маракуйя)",c:"Тропики"},{b:"BlackBurn",l:"",n:"Red Currant (Красная Смородина)",c:"Ягоды"},{b:"BlackBurn",l:"",n:"Red Kiwi (Красный Киви)",c:"Тропики"},{b:"BlackBurn",l:"",n:"Red Orange (Красный Апельсин)",c:"Цитрусы"},{b:"BlackBurn",l:"",n:"Rising Star (Манго-маракуйя)",c:"Тропики"},{b:"BlackBurn",l:"",n:"Salak (Змеиный Фрукт)",c:"Тропики"},{b:"BlackBurn",l:"",n:"Shock Currant Shock (Кислая Черная Смородина)",c:"Ягоды"},{b:"BlackBurn",l:"",n:"Siberian Soda (Лимонад Байкал)",c:"Травы"},{b:"BlackBurn",l:"",n:"Something Berry (Что-то Ягодное)",c:"Ягоды"},{b:"BlackBurn",l:"",n:"Something Tropical (Что-то Тропическое)",c:"Тропики"},{b:"BlackBurn",l:"",n:"SouSep (Сметанное Яблоко с Тархуном)",c:"Прочее"},{b:"BlackBurn",l:"",n:"Strawberry Coconut (Клубника с Кокосом и Эвкалиптом)",c:"Прочее"},{b:"BlackBurn",l:"",n:"Strawberry Jam (Клубничный Джем)",c:"Ягоды"},{b:"BlackBurn",l:"",n:"Summer Basket (Ягодная Корзина)",c:"Ягоды"},{b:"BlackBurn",l:"",n:"Sundaysun (Цитрусовый Микс)",c:"Цитрусы"},{b:"BlackBurn",l:"",n:"TIK TAK (Тик так)",c:"Травы"},{b:"BlackBurn",l:"",n:"Watermelon (Сладкий Арбуз)",c:"Ягоды"},{b:"BlackBurn",l:"",n:"White Grape (Белый виноград)",c:"Ягоды"},{b:"BlackBurn",l:"",n:"Алматинская халва",c:"Десерты"},{b:"BlackBurn",l:"",n:"Ёlka (Ёлка)",c:"Травы"},{b:"BlackBurn",l:"",n:"Клюквенный морс",c:"Ягоды"},{b:"BlackBurn",l:"",n:"Миндальная груша",c:"Прочее"},{b:"BlackBurn",l:"",n:"На расслабоне (Банановое Суфле)",c:"Десерты"},{b:"BlackBurn",l:"",n:"На чиле (Тропический Сок)",c:"Тропики"},{b:"BlackBurn",l:"",n:"Сливочная кукуруза",c:"Гастрономия"},{b:"BlackBurn",l:"",n:"Фиалковый лимонад",c:"Цветы"},{b:"BlackBurn",l:"",n:"Фруктовый скиттлз",c:"Десерты"},{b:"BlackBurn",l:"",n:"Яблоко, гранат, персик",c:"Фрукты"},{b:"BlackBurn",l:"",n:"Ягодный сорбет с грейпфрутом",c:"Прочее"},
+    {b:"Bonche",l:"",n:"Barberry (Барбарис)",c:"Ягоды"},{b:"Bonche",l:"",n:"Base (База)",c:"Безарома"},{b:"Bonche",l:"",n:"Basil (Базилик)",c:"Травы"},{b:"Bonche",l:"",n:"Bergamot (Бергамот)",c:"Чай"},{b:"Bonche",l:"",n:"Black Currant (Черная смородина)",c:"Ягоды"},{b:"Bonche",l:"",n:"Blueberry (Черника)",c:"Ягоды"},{b:"Bonche",l:"",n:"Blueberry & Needles (Черника-хвоя)",c:"Травы"},{b:"Bonche",l:"",n:"Brownie (Брауни)",c:"Десерты"},{b:"Bonche",l:"",n:"Caramel (Карамель)",c:"Десерты"},{b:"Bonche",l:"",n:"Cheesecake (Чизкейк)",c:"Десерты"},{b:"Bonche",l:"",n:"Cherry (Вишня)",c:"Ягоды"},{b:"Bonche",l:"",n:"Chinese New Year 2026",c:"Прочее"},{b:"Bonche",l:"",n:"Clove (Гвоздика)",c:"Специи"},{b:"Bonche",l:"",n:"Clover Club (Джин-лимон-малина)",c:"Алкоголь"},{b:"Bonche",l:"",n:"Coconut (Кокос)",c:"Тропики"},{b:"Bonche",l:"",n:"Coffee (Кофе)",c:"Десерты"},{b:"Bonche",l:"",n:"Cognac (Коньяк)",c:"Алкоголь"},{b:"Bonche",l:"",n:"Cookie (Печенье)",c:"Десерты"},{b:"Bonche",l:"",n:"Dark Chocolate (Темный Шоколад)",c:"Десерты"},{b:"Bonche",l:"",n:"Desvall (Финиковый пирог)",c:"Десерты"},{b:"Bonche",l:"",n:"Gimlet (Джин-лайм)",c:"Алкоголь"},{b:"Bonche",l:"",n:"Ginger (Имбирь)",c:"Специи"},{b:"Bonche",l:"",n:"Grapefruit (Грейпфрут)",c:"Цитрусы"},{b:"Bonche",l:"",n:"Green Tea (Зеленый чай)",c:"Чай"},{b:"Bonche",l:"",n:"Green Tea & Grapefruit & Melissa",c:"Чай"},{b:"Bonche",l:"",n:"Green Tea & Peach (Зеленый чай-персик)",c:"Чай"},{b:"Bonche",l:"",n:"Honey (Мед)",c:"Десерты"},{b:"Bonche",l:"",n:"Honey Wine (Медовое вино)",c:"Алкоголь"},{b:"Bonche",l:"",n:"Hoob (Амаретто-грейпфрут-личи-алоэ)",c:"Алкоголь"},{b:"Bonche",l:"",n:"Irga (Ирга)",c:"Ягоды"},{b:"Bonche",l:"",n:"Jasmine & Mango (Жасмин-манго)",c:"Цветы"},{b:"Bonche",l:"",n:"Jasmine Tea (Жасминовый чай)",c:"Чай"},{b:"Bonche",l:"",n:"Kiwi (Киви)",c:"Тропики"},{b:"Bonche",l:"",n:"Lavender (Лаванда)",c:"Цветы"},{b:"Bonche",l:"",n:"Lemon (Лимон)",c:"Цитрусы"},{b:"Bonche",l:"",n:"Lemongrass (Лемонграсс)",c:"Травы"},{b:"Bonche",l:"",n:"Lychee (Личи)",c:"Тропики"},{b:"Bonche",l:"",n:"Lychee & Rose (Личи-роза)",c:"Цветы"},{b:"Bonche",l:"",n:"Mango (Манго)",c:"Тропики"},{b:"Bonche",l:"",n:"Marzipan (Марципан)",c:"Орехи"},{b:"Bonche",l:"",n:"Melissa (Мелисса)",c:"Травы"},{b:"Bonche",l:"",n:"Milk Oolong (Молочный улун)",c:"Чай"},{b:"Bonche",l:"",n:"Mint Julep (Бурбон-мята)",c:"Алкоголь"},{b:"Bonche",l:"",n:"New Year 2026",c:"Прочее"},{b:"Bonche",l:"",n:"Olive (Оливка)",c:"Гастрономия"},{b:"Bonche",l:"",n:"Orange (Апельсин)",c:"Цитрусы"},{b:"Bonche",l:"",n:"Passion Fruit (Маракуйя)",c:"Тропики"},{b:"Bonche",l:"",n:"Peanut (Арахис)",c:"Орехи"},{b:"Bonche",l:"",n:"Pear (Груша)",c:"Фрукты"},{b:"Bonche",l:"",n:"Pineapple (Ананас)",c:"Тропики"},{b:"Bonche",l:"",n:"Pomegranate (Гранат)",c:"Фрукты"},{b:"Bonche",l:"",n:"Prunes (Чернослив)",c:"Фрукты"},{b:"Bonche",l:"",n:"Raspberry (Малина)",c:"Ягоды"},{b:"Bonche",l:"",n:"Red Wine (Красное вино)",c:"Алкоголь"},{b:"Bonche",l:"",n:"Rum (Ром)",c:"Алкоголь"},{b:"Bonche",l:"",n:"Salami (Салями)",c:"Гастрономия"},{b:"Bonche",l:"",n:"Sesame (Кунжут)",c:"Орехи"},{b:"Bonche",l:"",n:"Sesame & Banana (Кунжут-банан)",c:"Орехи"},{b:"Bonche",l:"",n:"Singapore Sling (Сингапурский слинг)",c:"Алкоголь"},{b:"Bonche",l:"",n:"Strawberry (Клубника)",c:"Ягоды"},{b:"Bonche",l:"",n:"Sweet Corn (Кукуруза)",c:"Гастрономия"},{b:"Bonche",l:"",n:"Vanilla (Ваниль)",c:"Десерты"},{b:"Bonche",l:"",n:"Whiskey (Виски)",c:"Алкоголь"},{b:"Bonche",l:"",n:"Wild Strawberry (Земляника)",c:"Ягоды"},{b:"Bonche",l:"",n:"Абрикос",c:"Фрукты"},{b:"Bonche",l:"",n:"Вафли",c:"Десерты"},{b:"Bonche",l:"",n:"Вишневый чай",c:"Чай"},{b:"Bonche",l:"",n:"Драконий Фрукт",c:"Тропики"},{b:"Bonche",l:"",n:"Летний фреш",c:"Фрукты"},{b:"Bonche",l:"",n:"Малиновое варенье",c:"Ягоды"},{b:"Bonche",l:"",n:"Пломбир",c:"Десерты"},{b:"Bonche",l:"",n:"Португальский инжир",c:"Фрукты"},{b:"Bonche",l:"",n:"Пряная клюква",c:"Ягоды"},{b:"Bonche",l:"",n:"Чай Тегуань Инь",c:"Чай"},{b:"Bonche",l:"",n:"Ягодный купаж",c:"Ягоды"},
+    {b:"Chabacco",l:"",n:"Айс Манго (Ice Mango)",c:"Тропики"},{b:"Chabacco",l:"",n:"Ананас (Pineapple)",c:"Тропики"},{b:"Chabacco",l:"",n:"Астраханский Арбуз",c:"Ягоды"},{b:"Chabacco",l:"",n:"Белое вино (White Wine)",c:"Алкоголь"},{b:"Chabacco",l:"",n:"Бубль гум (Bubble gum)",c:"Десерты"},{b:"Chabacco",l:"",n:"Бузина (Elderberry)",c:"Ягоды"},{b:"Chabacco",l:"",n:"Вишня (Cherry)",c:"Ягоды"},{b:"Chabacco",l:"",n:"Грейпфрут (Grapefruit)",c:"Цитрусы"},{b:"Chabacco",l:"",n:"Двойное Яблоко (Double Apple)",c:"Фрукты"},{b:"Chabacco",l:"",n:"Дикая вишня (Wild Cherry)",c:"Ягоды"},{b:"Chabacco",l:"",n:"Жасминовый Чай (Jasmine Tea)",c:"Чай"},{b:"Chabacco",l:"",n:"Зеленое яблоко (Green Apple)",c:"Фрукты"},{b:"Chabacco",l:"",n:"Земляника (Wild strawberry)",c:"Ягоды"},{b:"Chabacco",l:"",n:"Земляника-незабудка (LE)",c:"Ягоды"},{b:"Chabacco",l:"",n:"Имбирный Эль (Ginger Ale LE)",c:"Специи"},{b:"Chabacco",l:"",n:"Кислая брусника (Sour Cowberry)",c:"Ягоды"},{b:"Chabacco",l:"",n:"Китайская Дыня (Chinese Melon)",c:"Фрукты"},{b:"Chabacco",l:"",n:"Клюква в сахарной пудре",c:"Ягоды"},{b:"Chabacco",l:"",n:"Кола (Cola)",c:"Прочее"},{b:"Chabacco",l:"",n:"Лед (Ice)",c:"Прочее"},{b:"Chabacco",l:"",n:"Ледяной гранат (Ice Pomegranate)",c:"Фрукты"},{b:"Chabacco",l:"",n:"Лимон-Лайм (Lemon-Lime)",c:"Цитрусы"},{b:"Chabacco",l:"",n:"Малина (Raspberry)",c:"Ягоды"},{b:"Chabacco",l:"",n:"Маракуйя (Passion Fruit)",c:"Тропики"},{b:"Chabacco",l:"",n:"Молочный Улун (Milk Oolong)",c:"Чай"},{b:"Chabacco",l:"",n:"Морозная Мята (Frosty Mint)",c:"Травы"},{b:"Chabacco",l:"",n:"Морс со льдом (Ice Berry Drink)",c:"Ягоды"},{b:"Chabacco",l:"",n:"Освежающий Виноград (Ice Grape)",c:"Ягоды"},{b:"Chabacco",l:"",n:"Помело (Pomelo)",c:"Цитрусы"},{b:"Chabacco",l:"",n:"Северные Ягоды (Northern Berries)",c:"Ягоды"},{b:"Chabacco",l:"",n:"Сырные палочки (Cheese sticks LE)",c:"Гастрономия"},{b:"Chabacco",l:"",n:"Хурма (Persimmon)",c:"Фрукты"},{b:"Chabacco",l:"",n:"Черная Смородина (Black Currant)",c:"Ягоды"},{b:"Chabacco",l:"",n:"Черника с Мятой (Blueberry Mint)",c:"Ягоды"},{b:"Chabacco",l:"",n:"Шелковица (Mulberry)",c:"Ягоды"},
+    {b:"Darkside",l:"Классика",n:"Admiral Acbar Cereal (Овсянка)",c:"Десерты"},{b:"Darkside",l:"Классика",n:"Applecot (Зелёное яблоко)",c:"Фрукты"},{b:"Darkside",l:"Классика",n:"Astro Tea (Чёрный чай с лимоном)",c:"Чай"},{b:"Darkside",l:"Классика",n:"Bananapapa (Банан)",c:"Тропики"},{b:"Darkside",l:"Классика",n:"Barberry Gum (Барбарисовая жвачка)",c:"Ягоды"},{b:"Darkside",l:"Классика",n:"Basil Blast (Базилик)",c:"Травы"},{b:"Darkside",l:"Классика",n:"Bassberry (Бузина)",c:"Ягоды"},{b:"Darkside",l:"Классика",n:"Bergamonstr (Бергамот)",c:"Чай"},{b:"Darkside",l:"Классика",n:"Blackberry (Ежевика)",c:"Ягоды"},{b:"Darkside",l:"Классика",n:"Blackcurrant (Чёрная смородина)",c:"Ягоды"},{b:"Darkside",l:"Классика",n:"Bloody Orange (Красный апельсин)",c:"Цитрусы"},{b:"Darkside",l:"Классика",n:"Blueberry Blast 2.0 (Черника)",c:"Ягоды"},{b:"Darkside",l:"Классика",n:"Bounty Hunter (Кокос-шоколад)",c:"Десерты"},{b:"Darkside",l:"Классика",n:"Breaking Red (Гранат)",c:"Фрукты"},{b:"Darkside",l:"Классика",n:"C.R.E.A.M. S.O.D.A. (Крем-сода)",c:"Десерты"},{b:"Darkside",l:"Классика",n:"Cherry Rocks (Вишня)",c:"Ягоды"},{b:"Darkside",l:"Классика",n:"Code Cherry (Вишня)",c:"Ягоды"},{b:"Darkside",l:"Классика",n:"Cosmo Flower (Цветочный)",c:"Цветы"},{b:"Darkside",l:"Классика",n:"Cosmos (Космополитен)",c:"Алкоголь"},{b:"Darkside",l:"Классика",n:"Crystal Grape (Виноград)",c:"Ягоды"},{b:"Darkside",l:"Классика",n:"Darkside Cola (Кола)",c:"Прочее"},{b:"Darkside",l:"Классика",n:"Darkside Cookie (Печенье)",c:"Десерты"},{b:"Darkside",l:"Классика",n:"Darksupra (Сенча с жасмином)",c:"Чай"},{b:"Darkside",l:"Классика",n:"Falling Star (Манго-маракуйя)",c:"Тропики"},{b:"Darkside",l:"Классика",n:"Generis Raspberry (Малина)",c:"Ягоды"},{b:"Darkside",l:"Классика",n:"Glitch Ice Tea (Персиковый чай)",c:"Чай"},{b:"Darkside",l:"Классика",n:"Grape Core (Виноград)",c:"Ягоды"},{b:"Darkside",l:"Классика",n:"Green Beam 2.0 (Фейхоа)",c:"Тропики"},{b:"Darkside",l:"Классика",n:"Ice Granny (Ледяное яблоко)",c:"Фрукты"},{b:"Darkside",l:"Классика",n:"Kalee Grapefruit 2.0 (Грейпфрут)",c:"Цитрусы"},{b:"Darkside",l:"Классика",n:"Kashmir (Пряный кашмир)",c:"Специи"},{b:"Darkside",l:"Классика",n:"Killer Milk (Сгущёнка)",c:"Десерты"},{b:"Darkside",l:"Классика",n:"Mango Lassi 2.0 (Манго-йогурт)",c:"Тропики"},{b:"Darkside",l:"Классика",n:"Needls (Хвоя)",c:"Травы"},{b:"Darkside",l:"Классика",n:"Pineapple Pulse (Ананас)",c:"Тропики"},{b:"Darkside",l:"Классика",n:"Pink Me (Клубника)",c:"Ягоды"},{b:"Darkside",l:"Классика",n:"Polar Cream (Фисташковое мороженое)",c:"Десерты"},{b:"Darkside",l:"Классика",n:"Red Alert (Арбуз-дыня-малина)",c:"Фрукты"},{b:"Darkside",l:"Классика",n:"Red Tea (Каркаде)",c:"Чай"},{b:"Darkside",l:"Классика",n:"Redberry (Красная смородина)",c:"Ягоды"},{b:"Darkside",l:"Классика",n:"Rivers of Blood (Кровавый апельсин)",c:"Цитрусы"},{b:"Darkside",l:"Классика",n:"Salbei (Шалфей)",c:"Травы"},{b:"Darkside",l:"Классика",n:"Skylime / Starlime (Лайм)",c:"Цитрусы"},{b:"Darkside",l:"Классика",n:"Space Dessert (Тирамису)",c:"Десерты"},{b:"Darkside",l:"Классика",n:"Space Lychee (Личи)",c:"Тропики"},{b:"Darkside",l:"Классика",n:"Spicy Pear (Пряная груша)",c:"Специи"},{b:"Darkside",l:"Классика",n:"Strawberry Light (Клубника)",c:"Ягоды"},{b:"Darkside",l:"Классика",n:"Supernova (Ментол)",c:"Прочее"},{b:"Darkside",l:"Классика",n:"Torpedo (Арбуз-дыня)",c:"Фрукты"},{b:"Darkside",l:"Классика",n:"Tropic Ray (Пина Колада)",c:"Алкоголь"},{b:"Darkside",l:"Классика",n:"Virgin Melon (Дыня)",c:"Фрукты"},{b:"Darkside",l:"Классика",n:"Virgin Peach 2.0 (Персик)",c:"Фрукты"},{b:"Darkside",l:"Классика",n:"Wildberry (Лесные ягоды)",c:"Ягоды"},{b:"Darkside",l:"Классика",n:"Yagoda Malina (Малина)",c:"Ягоды"},
+    {b:"Darkside",l:"Sabotage",n:"Acid (Кизил)",c:"Ягоды"},{b:"Darkside",l:"Sabotage",n:"Berserk (Ирга)",c:"Ягоды"},{b:"Darkside",l:"Sabotage",n:"Bittersweet (Лимон и тоник)",c:"Цитрусы"},{b:"Darkside",l:"Sabotage",n:"Blondie (Брауни)",c:"Десерты"},{b:"Darkside",l:"Sabotage",n:"Bloodrain (Земляничный джем)",c:"Ягоды"},{b:"Darkside",l:"Sabotage",n:"Clubnikakiwi (Клубника-киви)",c:"Ягоды"},{b:"Darkside",l:"Sabotage",n:"Indigo (Ягоды со сливками)",c:"Ягоды"},{b:"Darkside",l:"Sabotage",n:"Kvassica (Квас)",c:"Прочее"},{b:"Darkside",l:"Sabotage",n:"Piki (Ананас-кокос-арбуз)",c:"Тропики"},{b:"Darkside",l:"Sabotage",n:"Root Bear (Рутбир)",c:"Прочее"},{b:"Darkside",l:"Sabotage",n:"Shaolime (Чай с лаймом)",c:"Чай"},{b:"Darkside",l:"Sabotage",n:"Shishki (Хвоя)",c:"Травы"},{b:"Darkside",l:"Sabotage",n:"Voltage (Газировка)",c:"Прочее"},{b:"Darkside",l:"Sabotage",n:"Yagodza (Ягоды)",c:"Ягоды"},{b:"Darkside",l:"Sabotage",n:"Малина",c:"Ягоды"},{b:"Darkside",l:"Sabotage",n:"Маракуйя",c:"Тропики"},{b:"Darkside",l:"Experience",n:"Aloha Ale (Имбирный эль)",c:"Специи"},{b:"Darkside",l:"Experience",n:"Aperol Speed (Апероль)",c:"Алкоголь"},{b:"Darkside",l:"Experience",n:"Bana-nascar (Банан)",c:"Тропики"},{b:"Darkside",l:"Experience",n:"Battle Apple (Яблоко)",c:"Фрукты"},{b:"Darkside",l:"Experience",n:"Berry Vs (Ягоды)",c:"Ягоды"},{b:"Darkside",l:"Experience",n:"Cake Flip (Десерт)",c:"Десерты"},{b:"Darkside",l:"Experience",n:"Candy Crew (Конфеты)",c:"Десерты"},{b:"Darkside",l:"Experience",n:"Citrus Pro (Цитрус)",c:"Цитрусы"},{b:"Darkside",l:"Experience",n:"Citrus Wave (Цитрусовая волна)",c:"Цитрусы"},{b:"Darkside",l:"Experience",n:"Easy Freezy (Холодок)",c:"Прочее"},{b:"Darkside",l:"Experience",n:"Grape and Furious (Виноград)",c:"Ягоды"},{b:"Darkside",l:"Experience",n:"Lime Up (Лайм)",c:"Цитрусы"},{b:"Darkside",l:"Experience",n:"Limonchampion (Лимон)",c:"Цитрусы"},{b:"Darkside",l:"Experience",n:"Mintslide (Мята)",c:"Травы"},{b:"Darkside",l:"Experience",n:"Mohito Yota (Мохито)",c:"Алкоголь"},{b:"Darkside",l:"Experience",n:"Moto Mors (Морс)",c:"Ягоды"},{b:"Darkside",l:"Experience",n:"Multy Fruity (Мультифрукт)",c:"Фрукты"},{b:"Darkside",l:"Experience",n:"Need for Spirit",c:"Алкоголь"},{b:"Darkside",l:"Experience",n:"Petrol Headz",c:"Прочее"},{b:"Darkside",l:"Experience",n:"Pinkmania (Розовый микс)",c:"Ягоды"},{b:"Darkside",l:"Experience",n:"PVP Corner",c:"Прочее"},{b:"Darkside",l:"Experience",n:"Resident Kiwi (Киви)",c:"Тропики"},{b:"Darkside",l:"Experience",n:"Rondo Ride (Рондо)",c:"Травы"},{b:"Darkside",l:"Experience",n:"Skittle Street (Скитлс)",c:"Десерты"},{b:"Darkside",l:"Experience",n:"Turbo Tea (Чай)",c:"Чай"},{b:"Darkside",l:"Experience",n:"Ultimate Peach (Персик)",c:"Фрукты"},{b:"Darkside",l:"Experience",n:"Urban Gin (Джин)",c:"Алкоголь"},{b:"Darkside",l:"Experience",n:"Vandal Cola (Кола)",c:"Прочее"},
+    {b:"Deus",l:"Классика",n:"Base (Аромат табачного листа)",c:"Безарома"},{b:"Deus",l:"Классика",n:"Black currant (Черная смородина)",c:"Ягоды"},{b:"Deus",l:"Классика",n:"Black Ji (Мороженое с шафраном)",c:"Десерты"},{b:"Deus",l:"Классика",n:"Blackberry Wine (Ежевичное вино)",c:"Алкоголь"},{b:"Deus",l:"Классика",n:"Blueberry Yogurt (Черничный йогурт)",c:"Десерты"},{b:"Deus",l:"Классика",n:"Catmint (Парфюмная мята)",c:"Травы"},{b:"Deus",l:"Классика",n:"Champagne (Игристое вино)",c:"Алкоголь"},{b:"Deus",l:"Классика",n:"Cherry Jelly (Вишневое желе)",c:"Десерты"},{b:"Deus",l:"Классика",n:"Cola (Кола)",c:"Прочее"},{b:"Deus",l:"Классика",n:"Cooler (Холод)",c:"Прочее"},{b:"Deus",l:"Классика",n:"Elderberry (Бузина)",c:"Ягоды"},{b:"Deus",l:"Классика",n:"Green Apple (Зелёное яблоко)",c:"Фрукты"},{b:"Deus",l:"Классика",n:"Guava lychee (Гуава с личи)",c:"Тропики"},{b:"Deus",l:"Классика",n:"Guinness (Темное пиво)",c:"Алкоголь"},{b:"Deus",l:"Классика",n:"Ice (Холод)",c:"Прочее"},{b:"Deus",l:"Классика",n:"Jasmine Pear (Груша с жасмином)",c:"Цветы"},{b:"Deus",l:"Классика",n:"Jasmine vanilla (Жасмин с ванилью)",c:"Цветы"},{b:"Deus",l:"Классика",n:"Kiwi (Аромат киви)",c:"Тропики"},{b:"Deus",l:"Классика",n:"Love Is (Клубнично-банановая жвачка)",c:"Десерты"},{b:"Deus",l:"Классика",n:"Marmelade (Кисло-сладкий мармелад)",c:"Десерты"},{b:"Deus",l:"Классика",n:"Melon (Аромат спелой дыни)",c:"Фрукты"},{b:"Deus",l:"Классика",n:"Orange Blossom (Цветы апельсина)",c:"Цветы"},{b:"Deus",l:"Классика",n:"Orange tic tac (Апельсиновое драже)",c:"Цитрусы"},{b:"Deus",l:"Классика",n:"Passion Fruit (Маракуйя)",c:"Тропики"},{b:"Deus",l:"Классика",n:"Peonies (Аромат пионов)",c:"Цветы"},{b:"Deus",l:"Классика",n:"Pine (Пихта)",c:"Травы"},{b:"Deus",l:"Классика",n:"Pineapple Mango (Манго-ананас)",c:"Тропики"},{b:"Deus",l:"Классика",n:"Pink skittles (Ягодно-фруктовые конфеты)",c:"Десерты"},{b:"Deus",l:"Классика",n:"Pomegranate Mors (Гранатовый морс)",c:"Фрукты"},{b:"Deus",l:"Классика",n:"Raspberry (Малина)",c:"Ягоды"},{b:"Deus",l:"Классика",n:"Red (Цветочно-пудровый парфюм)",c:"Парфюм"},{b:"Deus",l:"Классика",n:"Rose Grapefruit (Розовый грейпфрут)",c:"Цитрусы"},{b:"Deus",l:"Классика",n:"Skittles (Кисло-сладкие конфеты)",c:"Десерты"},{b:"Deus",l:"Классика",n:"Sour berries (Аромат кислых ягод)",c:"Ягоды"},{b:"Deus",l:"Классика",n:"Sour pineapple (Кислый ананас)",c:"Тропики"},{b:"Deus",l:"Классика",n:"Strawberry (Клубника)",c:"Ягоды"},{b:"Deus",l:"Классика",n:"Sugar lemon (Лимон с сахаром)",c:"Цитрусы"},{b:"Deus",l:"Классика",n:"Tokyo spring (Сакура)",c:"Цветы"},{b:"Deus",l:"Классика",n:"Tropic Soda (Тропическая газировка)",c:"Тропики"},{b:"Deus",l:"Классика",n:"Ultima (Грецкий орех и имбирь)",c:"Орехи"},{b:"Deus",l:"Классика",n:"Vanilla Berries (Ягоды с ванилью)",c:"Десерты"},{b:"Deus",l:"Классика",n:"Violet Zephyr (Фиалковый зефир)",c:"Десерты"},{b:"Deus",l:"Классика",n:"Watermelon Halls (Арбузный холс)",c:"Ягоды"},{b:"Deus",l:"Классика",n:"White Peach (Белый персик)",c:"Фрукты"},{b:"Deus",l:"Классика",n:"Yuzu (Юдзу)",c:"Цитрусы"},{b:"Deus",l:"Parfume",n:"100%",c:"Парфюм"},{b:"Deus",l:"Parfume",n:"BLACK AFGANO",c:"Парфюм"},{b:"Deus",l:"Parfume",n:"BUIO",c:"Парфюм"},{b:"Deus",l:"Parfume",n:"BUT NOT TODAY",c:"Парфюм"},{b:"Deus",l:"Parfume",n:"GANYMEDE",c:"Парфюм"},{b:"Deus",l:"Parfume",n:"HARDKOR",c:"Парфюм"},{b:"Deus",l:"Parfume",n:"LAST SEASONE",c:"Парфюм"},{b:"Deus",l:"Parfume",n:"PSYCHEDELIC LOVE",c:"Парфюм"},{b:"Deus",l:"Parfume",n:"VARANASI",c:"Парфюм"},{b:"Deus",l:"Cigar",n:"CIGAR III (Сигара III)",c:"Безарома"},{b:"Deus",l:"Cigar",n:"Второе высшее",c:"Безарома"},
+    {b:"Dogma",l:"",n:"Ананасовая сальса",c:"Тропики"},{b:"Dogma",l:"",n:"Андре Гигант (финик)",c:"Фрукты"},{b:"Dogma",l:"",n:"Андре Гигант XXL (Сигара)",c:"Безарома"},{b:"Dogma",l:"",n:"Апельсиновый юпи",c:"Цитрусы"},{b:"Dogma",l:"",n:"Баккара руж",c:"Парфюм"},{b:"Dogma",l:"",n:"Банан жёлтый",c:"Тропики"},{b:"Dogma",l:"",n:"Башкирский мёд",c:"Десерты"},{b:"Dogma",l:"",n:"Белое полусладкое",c:"Алкоголь"},{b:"Dogma",l:"",n:"Блэк афгано",c:"Парфюм"},{b:"Dogma",l:"",n:"Блэк орхид",c:"Парфюм"},{b:"Dogma",l:"",n:"Виноградная фанта",c:"Ягоды"},{b:"Dogma",l:"",n:"Герлинад для него",c:"Парфюм"},{b:"Dogma",l:"",n:"Герлинад для неё",c:"Парфюм"},{b:"Dogma",l:"",n:"Двойной арбуз",c:"Ягоды"},{b:"Dogma",l:"",n:"Диптик ленте",c:"Парфюм"},{b:"Dogma",l:"",n:"Ижевика",c:"Ягоды"},{b:"Dogma",l:"",n:"Италмас",c:"Цветы"},{b:"Dogma",l:"",n:"Китайская груша",c:"Фрукты"},{b:"Dogma",l:"",n:"Клубяна",c:"Ягоды"},{b:"Dogma",l:"",n:"Кокосовая самоса",c:"Десерты"},{b:"Dogma",l:"",n:"Крымская лаванда",c:"Цветы"},{b:"Dogma",l:"",n:"Лемон дропс",c:"Цитрусы"},{b:"Dogma",l:"",n:"Личи",c:"Тропики"},{b:"Dogma",l:"",n:"Малахаяти",c:"Специи"},{b:"Dogma",l:"",n:"Малиновый компот",c:"Ягоды"},{b:"Dogma",l:"",n:"Манго без травы",c:"Тропики"},{b:"Dogma",l:"",n:"Мишки гамми",c:"Десерты"},{b:"Dogma",l:"",n:"Моносорт Виллануэва XC",c:"Безарома"},{b:"Dogma",l:"",n:"Моносорт Джавана",c:"Безарома"},{b:"Dogma",l:"",n:"Моносорт К-Т Бродлиф",c:"Безарома"},{b:"Dogma",l:"",n:"Моносорт Корохо 232",c:"Безарома"},{b:"Dogma",l:"",n:"Моносорт Криолло 98 (лихеро)",c:"Безарома"},{b:"Dogma",l:"",n:"Моносорт Криолло 98 (секо)",c:"Безарома"},{b:"Dogma",l:"",n:"Моносорт Кубита кармен",c:"Безарома"},{b:"Dogma",l:"",n:"Моносорт Кубита коламбия",c:"Безарома"},{b:"Dogma",l:"",n:"Моносорт Мата фина",c:"Безарома"},{b:"Dogma",l:"",n:"Моносорт Олор Карбонелл",c:"Безарома"},{b:"Dogma",l:"",n:"Моносорт П-А Бродлиф",c:"Безарома"},{b:"Dogma",l:"",n:"Моносорт П-А Бродлиф 5* (лихеро)",c:"Безарома"},{b:"Dogma",l:"",n:"Моносорт Пилото Кубано",c:"Безарома"},{b:"Dogma",l:"",n:"Моносорт Сан Андрес",c:"Безарома"},{b:"Dogma",l:"",n:"Моносорт Хабано 92",c:"Безарома"},{b:"Dogma",l:"",n:"Моносорт Хабано В-А",c:"Безарома"},{b:"Dogma",l:"",n:"Моносорт Хабано Гарсиа",c:"Безарома"},{b:"Dogma",l:"",n:"Орбиткидз",c:"Десерты"},{b:"Dogma",l:"",n:"Персик без косточки",c:"Фрукты"},{b:"Dogma",l:"",n:"Пино Нуар",c:"Алкоголь"},{b:"Dogma",l:"",n:"Плей",c:"Парфюм"},{b:"Dogma",l:"",n:"Плов",c:"Гастрономия"},{b:"Dogma",l:"",n:"Побитый огурец",c:"Гастрономия"},{b:"Dogma",l:"",n:"Пушкин",c:"Безарома"},{b:"Dogma",l:"",n:"РУБЕН ДАРИО (Сигара)",c:"Безарома"},{b:"Dogma",l:"",n:"Сакура",c:"Цветы"},{b:"Dogma",l:"",n:"Слива красная",c:"Фрукты"},{b:"Dogma",l:"",n:"Смородина чёрная",c:"Ягоды"},{b:"Dogma",l:"",n:"Томат маринованный",c:"Гастрономия"},{b:"Dogma",l:"",n:"Чистая догма",c:"Безарома"},{b:"Dogma",l:"",n:"Чурчхела",c:"Десерты"},{b:"Dogma",l:"",n:"Энергетик М-150",c:"Прочее"},{b:"Dogma",l:"",n:"Яблочный пунш",c:"Фрукты"},
+    {b:"Element",l:"Вода",n:"Chak-chak (Чак-чак)",c:"Десерты"},{b:"Element",l:"Вода",n:"Cherry Holls (Вишневый Леденец)",c:"Ягоды"},{b:"Element",l:"Вода",n:"Choco-orange (Апельсин-шоколад)",c:"Десерты"},{b:"Element",l:"Вода",n:"Cola (Кола)",c:"Прочее"},{b:"Element",l:"Вода",n:"Cookie Monster (Земляничное Печенье)",c:"Десерты"},{b:"Element",l:"Вода",n:"Ekzo (Арбуз, Лимон, Клубника)",c:"Прочее"},{b:"Element",l:"Вода",n:"Feijoa Lemonade (Лимонад из Фейхоа)",c:"Тропики"},{b:"Element",l:"Вода",n:"Fir (Пихта)",c:"Травы"},{b:"Element",l:"Вода",n:"Fruit Pulp",c:"Фрукты"},{b:"Element",l:"Вода",n:"Grape Drink (Виноградная Газировка)",c:"Ягоды"},{b:"Element",l:"Вода",n:"Grape Mint (Виноград-мята)",c:"Ягоды"},{b:"Element",l:"Вода",n:"Green Skittlez (Зеленый Скиттлз)",c:"Десерты"},{b:"Element",l:"Вода",n:"Gummy Berry (Мармеладные Мишки)",c:"Десерты"},{b:"Element",l:"Вода",n:"Maui (Ананас и Папайя)",c:"Тропики"},{b:"Element",l:"Вода",n:"Mellow Blueberry (Черника)",c:"Ягоды"},{b:"Element",l:"Вода",n:"Melony (Дыня)",c:"Фрукты"},{b:"Element",l:"Вода",n:"Moroz (Мороз)",c:"Прочее"},{b:"Element",l:"Вода",n:"Orbital (Мятная Жвачка)",c:"Травы"},{b:"Element",l:"Вода",n:"Peony (Варенье из Пионов)",c:"Цветы"},{b:"Element",l:"Вода",n:"Pineapple (Ананас)",c:"Тропики"},{b:"Element",l:"Вода",n:"Pomelo-Grapefruit (Помело-грейпфрут)",c:"Цитрусы"},{b:"Element",l:"Вода",n:"Raspberry (Малина)",c:"Ягоды"},{b:"Element",l:"Вода",n:"Rich Peach (Сочный Персик)",c:"Фрукты"},{b:"Element",l:"Вода",n:"Rush (Киви, Клубника, Малина)",c:"Прочее"},{b:"Element",l:"Вода",n:"Siberry (Сибирские Ягоды)",c:"Ягоды"},{b:"Element",l:"Вода",n:"Tarhun (Тархун)",c:"Травы"},{b:"Element",l:"Вода",n:"Tropicana (Манго-маракуйя)",c:"Тропики"},{b:"Element",l:"Вода",n:"Watermelon Holls (Арбузный Холлс)",c:"Ягоды"},{b:"Element",l:"Вода",n:"Wild Jam (Землянично-персиковый Джем)",c:"Прочее"},{b:"Element",l:"Вода",n:"Wildberry Mors (Ягодный Морс)",c:"Ягоды"},{b:"Element",l:"Вода",n:"Yangmei (Китайская Земляника)",c:"Ягоды"},{b:"Element",l:"Воздух",n:"Blueberry Yogurt (Черничный йогурт)",c:"Десерты"},{b:"Element",l:"Воздух",n:"Buzina (Бузина)",c:"Ягоды"},{b:"Element",l:"Воздух",n:"Cheese Tea (Сырный Чай)",c:"Чай"},{b:"Element",l:"Воздух",n:"Chinese Rose (Китайская Роза)",c:"Цветы"},{b:"Element",l:"Воздух",n:"Fruit Ice (Фруктовый Лед)",c:"Фрукты"},{b:"Element",l:"Воздух",n:"Fruitberry (Гранат, Лимон, Клубника)",c:"Прочее"},{b:"Element",l:"Воздух",n:"Grape Mint (Виноград-мята)",c:"Ягоды"},{b:"Element",l:"Воздух",n:"Lollipop (Лаймовые Леденцы)",c:"Цитрусы"},{b:"Element",l:"Воздух",n:"Mangello (Желе из Манго)",c:"Тропики"},{b:"Element",l:"Воздух",n:"Marula (Марула)",c:"Тропики"},{b:"Element",l:"Воздух",n:"Melon Holls (Дынные Леденцы)",c:"Фрукты"},{b:"Element",l:"Воздух",n:"Milky mouse (Сгущенное Молоко)",c:"Десерты"},{b:"Element",l:"Воздух",n:"Pineapple Holls (Ананасовый Леденец)",c:"Тропики"},{b:"Element",l:"Воздух",n:"Skittlez Ice",c:"Десерты"},{b:"Element",l:"Воздух",n:"Tropicana (Персик, Манго и Маракуйя)",c:"Тропики"},{b:"Element",l:"Земля",n:"Chak-chak (Чак-чак)",c:"Десерты"},{b:"Element",l:"Земля",n:"Cherry Holls (Вишневый Леденец)",c:"Ягоды"},{b:"Element",l:"Земля",n:"Cola (Кола)",c:"Прочее"},{b:"Element",l:"Земля",n:"Cookie Monster (Земляничное Печенье)",c:"Десерты"},{b:"Element",l:"Земля",n:"Currant (Смородина)",c:"Ягоды"},{b:"Element",l:"Земля",n:"Elemint (Мята)",c:"Травы"},{b:"Element",l:"Земля",n:"Fir (Пихта)",c:"Травы"},{b:"Element",l:"Земля",n:"Fruit Pulp (Фруктовое Пюре)",c:"Фрукты"},{b:"Element",l:"Земля",n:"Gaba (Габа)",c:"Чай"},{b:"Element",l:"Земля",n:"Garnet Yoghurt (Гранатовый Йогурт)",c:"Десерты"},{b:"Element",l:"Земля",n:"Grape Drink (Виноградная Газировка)",c:"Ягоды"},{b:"Element",l:"Земля",n:"Grape Mint (Мятный Виноград)",c:"Ягоды"},{b:"Element",l:"Земля",n:"Green Skittlez (Скиттлз)",c:"Десерты"},{b:"Element",l:"Земля",n:"Gummy Berry (Мармеладные Мишки)",c:"Десерты"},{b:"Element",l:"Земля",n:"Kashmir (Пряности)",c:"Специи"},{b:"Element",l:"Земля",n:"Maui (Ананас, Папайя)",c:"Тропики"},{b:"Element",l:"Земля",n:"Mellow Blueberry (Черника)",c:"Ягоды"},{b:"Element",l:"Земля",n:"Melony (Дыня)",c:"Фрукты"},{b:"Element",l:"Земля",n:"Pineapple (Ананас)",c:"Тропики"},{b:"Element",l:"Земля",n:"Rich Peach (Сочный Персик)",c:"Фрукты"},{b:"Element",l:"Земля",n:"Rush (Киви, Клубника, Малина)",c:"Прочее"},{b:"Element",l:"Земля",n:"Siberry (Сибирские Ягоды)",c:"Ягоды"},{b:"Element",l:"Земля",n:"Tropicana (Персик, Манго, Маракуйя)",c:"Тропики"},{b:"Element",l:"Земля",n:"Watermelon Holls (Арбузный Холлс)",c:"Ягоды"},{b:"Element",l:"Земля",n:"Wild Jam (Землянично-персиковый Джем)",c:"Прочее"},{b:"Element",l:"Земля",n:"Wildberry Mors (Ягодный Морс)",c:"Ягоды"},{b:"Element",l:"Земля",n:"Yangmei (Китайская Земляника)",c:"Ягоды"},
+    {b:"Jent",l:"Классика",n:"Aloha Corn (Китайский Ананас и Кукуруза)",c:"Тропики"},{b:"Jent",l:"Классика",n:"Bachata (Сладкий Табак)",c:"Безарома"},{b:"Jent",l:"Классика",n:"Coca Choca (Кола и Шоколад)",c:"Десерты"},{b:"Jent",l:"Классика",n:"Dolce Mint (Мятно-шоколадные леденцы)",c:"Десерты"},{b:"Jent",l:"Классика",n:"Grape Me (Виноград и Мята)",c:"Ягоды"},{b:"Jent",l:"Классика",n:"Industry Legend (Двойное Яблоко с Нектарином)",c:"Фрукты"},{b:"Jent",l:"Классика",n:"Lemon Pie (Лимонный пирог)",c:"Десерты"},{b:"Jent",l:"Классика",n:"Mango Swish (Манго и Черника)",c:"Тропики"},{b:"Jent",l:"Классика",n:"MMM (Манго, Малина, Мёд)",c:"Тропики"},{b:"Jent",l:"Классика",n:"Purple Skittlez (Ягодное драже)",c:"Десерты"},{b:"Jent",l:"Классика",n:"Ананас, Ромашка, Дыня",c:"Тропики"},{b:"Jent",l:"Классика",n:"Ананасовый Шок (Джокер)",c:"Тропики"},{b:"Jent",l:"Классика",n:"Апельсиновая газировка",c:"Цитрусы"},{b:"Jent",l:"Классика",n:"Белая Роза и Манго",c:"Цветы"},{b:"Jent",l:"Классика",n:"Забава (Алоэ, клубника, киви)",c:"Травы"},{b:"Jent",l:"Классика",n:"Кислая Смородина",c:"Ягоды"},{b:"Jent",l:"Классика",n:"Кислый киви",c:"Тропики"},{b:"Jent",l:"Классика",n:"Клубника и сливки (Конфеты Малибу)",c:"Ягоды"},{b:"Jent",l:"Классика",n:"Клубника и Специи",c:"Ягоды"},{b:"Jent",l:"Классика",n:"Кокос-фисташка",c:"Орехи"},{b:"Jent",l:"Классика",n:"Лимон",c:"Цитрусы"},{b:"Jent",l:"Классика",n:"Марь Иванна с Крыжовником (Фоайр)",c:"Травы"},{b:"Jent",l:"Классика",n:"Нектарин",c:"Фрукты"},{b:"Jent",l:"Классика",n:"Оранжевый Тик Так",c:"Цитрусы"},{b:"Jent",l:"Классика",n:"Персик",c:"Фрукты"},{b:"Jent",l:"Классика",n:"Печеное Яблоко",c:"Фрукты"},{b:"Jent",l:"Классика",n:"Помело",c:"Цитрусы"},{b:"Jent",l:"Классика",n:"Розовый Дракон",c:"Тропики"},{b:"Jent",l:"Классика",n:"Ромовая Баба",c:"Десерты"},{b:"Jent",l:"Классика",n:"Ротана",c:"Фрукты"},{b:"Jent",l:"Классика",n:"Щавель с Грейпфрутом (Гетеро)",c:"Травы"},{b:"Jent",l:"Классика",n:"Ягодный Сорбет с Грейпфрутом",c:"Ягоды"},{b:"Jent",l:"Алкогольная",n:"Brisky Whiskey (Пряный Виски)",c:"Алкоголь"},{b:"Jent",l:"Алкогольная",n:"Cuba Libre (Куба либре)",c:"Алкоголь"},{b:"Jent",l:"Алкогольная",n:"Havana 29° (Мохито)",c:"Алкоголь"},{b:"Jent",l:"Алкогольная",n:"Martelini (Шоколад и Коньяк)",c:"Алкоголь"},{b:"Jent",l:"Алкогольная",n:"Tripchello (Ванильный лимончелло)",c:"Алкоголь"},{b:"Jent",l:"Алкогольная",n:"Апероль",c:"Алкоголь"},{b:"Jent",l:"Алкогольная",n:"Барбарисовое шампанское",c:"Алкоголь"},{b:"Jent",l:"Алкогольная",n:"Белая Сангрия",c:"Алкоголь"},{b:"Jent",l:"Алкогольная",n:"Бурбон",c:"Алкоголь"},{b:"Jent",l:"Алкогольная",n:"Бэйлис",c:"Алкоголь"},{b:"Jent",l:"Алкогольная",n:"Глинтвейн",c:"Алкоголь"},{b:"Jent",l:"Алкогольная",n:"Гранатовое вино",c:"Алкоголь"},{b:"Jent",l:"Алкогольная",n:"Гранатовый Апероль",c:"Алкоголь"},{b:"Jent",l:"Алкогольная",n:"Джин",c:"Алкоголь"},{b:"Jent",l:"Алкогольная",n:"Егермейстер",c:"Алкоголь"},{b:"Jent",l:"Алкогольная",n:"Коктейль Белый русский",c:"Алкоголь"},{b:"Jent",l:"Алкогольная",n:"Коктейль Голубые Гавайи",c:"Алкоголь"},{b:"Jent",l:"Алкогольная",n:"Коктейль Космополитен",c:"Алкоголь"},{b:"Jent",l:"Алкогольная",n:"Лесная наливка (Малина, клюква, можжевельник)",c:"Алкоголь"},{b:"Jent",l:"Алкогольная",n:"Настойка Клюковка",c:"Алкоголь"},{b:"Jent",l:"Алкогольная",n:"Настойка заморская (Апельсин, розмарин, смородина)",c:"Алкоголь"},{b:"Jent",l:"Алкогольная",n:"Пина Колада",c:"Алкоголь"},{b:"Jent",l:"Алкогольная",n:"Розовый джин",c:"Алкоголь"},{b:"Jent",l:"Алкогольная",n:"Ром",c:"Алкоголь"},{b:"Jent",l:"Алкогольная",n:"Текила",c:"Алкоголь"},{b:"Jent",l:"Травяная",n:"Cookie Bush (Печенье с ревнем)",c:"Десерты"},{b:"Jent",l:"Травяная",n:"Magenta (Чабрец)",c:"Травы"},{b:"Jent",l:"Травяная",n:"Moon Blanc (Жасмин и Улун)",c:"Чай"},{b:"Jent",l:"Травяная",n:"Mr Damson (Чернослив)",c:"Фрукты"},{b:"Jent",l:"Травяная",n:"Багульник-Саган Дайля",c:"Травы"},{b:"Jent",l:"Травяная",n:"Липа",c:"Цветы"},{b:"Jent",l:"Травяная",n:"Медовый Клевер",c:"Травы"},{b:"Jent",l:"Травяная",n:"Полевые Травы (Ямайка 4:19)",c:"Травы"},{b:"Jent",l:"Травяная",n:"Сибирские Травы",c:"Травы"},{b:"Jent",l:"Травяная",n:"Хвоя",c:"Травы"},{b:"Jent",l:"Cigar",n:"Без аромата",c:"Безарома"},{b:"Jent",l:"Cigar",n:"Амаретто",c:"Алкоголь"},{b:"Jent",l:"Cigar",n:"Белое сухое",c:"Алкоголь"},{b:"Jent",l:"Cigar",n:"Горсть орехов",c:"Орехи"},{b:"Jent",l:"Cigar",n:"Земляника",c:"Ягоды"},{b:"Jent",l:"Cigar",n:"Имбирное печенье",c:"Десерты"},{b:"Jent",l:"Cigar",n:"Кокосовые сливки",c:"Тропики"},{b:"Jent",l:"Cigar",n:"Коктейль Беллини",c:"Алкоголь"},{b:"Jent",l:"Cigar",n:"Красная сангрия",c:"Алкоголь"},{b:"Jent",l:"Cigar",n:"Лаванда - Ваниль",c:"Цветы"},{b:"Jent",l:"Cigar",n:"Малина - Базилик",c:"Ягоды"},{b:"Jent",l:"Cigar",n:"Манго - Абрикос",c:"Тропики"},{b:"Jent",l:"Cigar",n:"Молочная Карамель",c:"Десерты"},{b:"Jent",l:"Cigar",n:"Односолодовый виски",c:"Алкоголь"},{b:"Jent",l:"Cigar",n:"Ромашка",c:"Цветы"},{b:"Jent",l:"Cigar",n:"Таежный морс",c:"Ягоды"},{b:"Jent",l:"Cigar",n:"Трипл цитрус",c:"Цитрусы"},{b:"Jent",l:"Cigar",n:"Шоколадная конфета с вишневым ликером",c:"Десерты"},
+    {b:"Musthave",l:"",n:"Alova (Алоэ и розовая гуава)",c:"Травы"},{b:"Musthave",l:"",n:"Apple Drops (Яблочные конфеты)",c:"Фрукты"},{b:"Musthave",l:"",n:"Araram (Чернослив, арбуз, виноград)",c:"Фрукты"},{b:"Musthave",l:"",n:"Baikal (Лесные травы и хвоя)",c:"Травы"},{b:"Musthave",l:"",n:"Banana Mama (Банан)",c:"Тропики"},{b:"Musthave",l:"",n:"Barberry Candy (Барбарисовые конфеты)",c:"Ягоды"},{b:"Musthave",l:"",n:"Berry Holls (Ягодные леденцы)",c:"Ягоды"},{b:"Musthave",l:"",n:"Berry Mors (Брусника, черешня, малина)",c:"Ягоды"},{b:"Musthave",l:"",n:"Black Currant (Черная смородина)",c:"Ягоды"},{b:"Musthave",l:"",n:"Blackberry (Ежевика)",c:"Ягоды"},{b:"Musthave",l:"",n:"Blueberry (Черника)",c:"Ягоды"},{b:"Musthave",l:"",n:"Cacao (Какао и маршмеллоу)",c:"Десерты"},{b:"Musthave",l:"",n:"Caribbean Rum (Ром)",c:"Алкоголь"},{b:"Musthave",l:"",n:"Cherry Juice (Вишнёвый сок)",c:"Ягоды"},{b:"Musthave",l:"",n:"Cherry-Cola (Вишня и кола)",c:"Прочее"},{b:"Musthave",l:"",n:"Choco Mint (Шоколад и мята)",c:"Десерты"},{b:"Musthave",l:"",n:"Cinnamon Roll (Булочка с корицей)",c:"Десерты"},{b:"Musthave",l:"",n:"Citrus Spritz (Цитрусовый коктейль)",c:"Алкоголь"},{b:"Musthave",l:"",n:"Coconut Shake (Кокос)",c:"Тропики"},{b:"Musthave",l:"",n:"Cola (Кола)",c:"Прочее"},{b:"Musthave",l:"",n:"Cookie (Печенье)",c:"Десерты"},{b:"Musthave",l:"",n:"Cranberry (Клюква)",c:"Ягоды"},{b:"Musthave",l:"",n:"Cream Soda (Сливочный напиток)",c:"Десерты"},{b:"Musthave",l:"",n:"Cucunade (Огуречный лимонад)",c:"Гастрономия"},{b:"Musthave",l:"",n:"Earl Grey (Чай Бергамот)",c:"Чай"},{b:"Musthave",l:"",n:"Estragon (Эстрагон / Тархун)",c:"Травы"},{b:"Musthave",l:"",n:"Feijoa (Фейхоа)",c:"Тропики"},{b:"Musthave",l:"",n:"Fizzy Dizzy (Шампанское и барбарис)",c:"Алкоголь"},{b:"Musthave",l:"",n:"Forest Berries (Лесные ягоды)",c:"Ягоды"},{b:"Musthave",l:"",n:"Frosty (Холод)",c:"Прочее"},{b:"Musthave",l:"",n:"Garnet Grape (Гранат и виноград)",c:"Фрукты"},{b:"Musthave",l:"",n:"Green Fizz (Кактус, киви, абсент)",c:"Травы"},{b:"Musthave",l:"",n:"Guanapapa (Гуанабана и папайя)",c:"Тропики"},{b:"Musthave",l:"",n:"Ice Cream (Мороженое)",c:"Десерты"},{b:"Musthave",l:"",n:"Ice Mint (Освежающая мята)",c:"Травы"},{b:"Musthave",l:"",n:"Jumango (Манго, малина и мед)",c:"Тропики"},{b:"Musthave",l:"",n:"Kiwi Smoothie (Киви)",c:"Тропики"},{b:"Musthave",l:"",n:"Lemon Tonic (Лимонный тоник)",c:"Цитрусы"},{b:"Musthave",l:"",n:"Lemongrass (Лемонграсс и лайм)",c:"Травы"},{b:"Musthave",l:"",n:"Lemon-Lime (Лимон и лайм)",c:"Цитрусы"},{b:"Musthave",l:"",n:"Mad Pear (Груша)",c:"Фрукты"},{b:"Musthave",l:"",n:"Mandarin (Мандарин)",c:"Цитрусы"},{b:"Musthave",l:"",n:"Mango Sling (Манго слинг)",c:"Тропики"},{b:"Musthave",l:"",n:"Marula (Фрукт марула)",c:"Тропики"},{b:"Musthave",l:"",n:"Melonade (Арбуз и дыня)",c:"Фрукты"},{b:"Musthave",l:"",n:"Milky Rice (Молочная рисовая каша)",c:"Десерты"},{b:"Musthave",l:"",n:"Morocco (Цитрусовый чай)",c:"Чай"},{b:"Musthave",l:"",n:"Nord Star (Вишня)",c:"Ягоды"},{b:"Musthave",l:"",n:"Orange Team (Апельсин и мандарин)",c:"Цитрусы"},{b:"Musthave",l:"",n:"Passion Plum (Слива и маракуйя)",c:"Фрукты"},{b:"Musthave",l:"",n:"Pearl Pool (Тропики и моринга)",c:"Тропики"},{b:"Musthave",l:"",n:"Pineapple Rings (Ананасовые кольца)",c:"Тропики"},{b:"Musthave",l:"",n:"Pinkman (Розовые фрукты и ягоды)",c:"Ягоды"},{b:"Musthave",l:"",n:"Prosecco (Игристое вино)",c:"Алкоголь"},{b:"Musthave",l:"",n:"Raspberry (Малина)",c:"Ягоды"},{b:"Musthave",l:"",n:"Red Bomb (Гранат)",c:"Фрукты"},{b:"Musthave",l:"",n:"Red Tea (Красный фруктовый чай)",c:"Чай"},{b:"Musthave",l:"",n:"Rocketman (Клубника, киви, грейпфрут)",c:"Ягоды"},{b:"Musthave",l:"",n:"Ruby Grape (Рубиновый виноград)",c:"Фрукты"},{b:"Musthave",l:"",n:"Sea Buckthorn Tea (Облепиховый чай)",c:"Чай"},{b:"Musthave",l:"",n:"SOUR APPLE (Кислые зеленые яблоки)",c:"Фрукты"},{b:"Musthave",l:"",n:"SOUR BERRIES (Кислые лесные ягоды)",c:"Ягоды"},{b:"Musthave",l:"",n:"Sour Citrus (Кислые цитрусы)",c:"Цитрусы"},{b:"Musthave",l:"",n:"SOUR TROPIC (Кислый тропический коктейль)",c:"Тропики"},{b:"Musthave",l:"",n:"Space Flavour (Манго, маракуйя, личи, роза)",c:"Тропики"},{b:"Musthave",l:"",n:"Strawberry (Садовая клубника)",c:"Ягоды"},{b:"Musthave",l:"",n:"Strawberry-Lychee (Земляника и личи)",c:"Ягоды"},{b:"Musthave",l:"",n:"Sweet Melon (Сладкая дыня)",c:"Фрукты"},{b:"Musthave",l:"",n:"Sweet Peach (Сладкий персик)",c:"Фрукты"},{b:"Musthave",l:"",n:"Tropic Juice (Тропические фрукты)",c:"Тропики"},{b:"Musthave",l:"",n:"Unicorn Treats (Кукурузные палочки и безе)",c:"Десерты"},{b:"Musthave",l:"",n:"Vanilla Cream (Ваниль)",c:"Десерты"},{b:"Musthave",l:"",n:"Violet (Экзотический сливочный лимонад)",c:"Цветы"},{b:"Musthave",l:"",n:"Watermelon (Арбуз)",c:"Фрукты"},{b:"Musthave",l:"",n:"Yolka (Хвоя)",c:"Травы"},{b:"Musthave",l:"",n:"Голубика, лимон и мята",c:"Ягоды"},{b:"Musthave",l:"",n:"Груша, лимон и тархун",c:"Фрукты"},{b:"Musthave",l:"",n:"Киви, яблоко и лайм",c:"Тропики"},{b:"Musthave",l:"",n:"Клубника, лимон и арбуз",c:"Ягоды"},{b:"Musthave",l:"",n:"Клубничный сорбет",c:"Ягоды"},{b:"Musthave",l:"",n:"Смородина, апельсин и виноград",c:"Ягоды"},
+    {b:"Overdose",l:"",n:"Apple Juicy (Сочное яблоко)",c:"Фрукты"},{b:"Overdose",l:"",n:"Aroma Rum (Виноградный Ром)",c:"Алкоголь"},{b:"Overdose",l:"",n:"Baileys (Сливочный Ликёр)",c:"Алкоголь"},{b:"Overdose",l:"",n:"Bali Mango (Балийское Манго)",c:"Тропики"},{b:"Overdose",l:"",n:"Black Banano (Амбровый банан)",c:"Тропики"},{b:"Overdose",l:"",n:"Black Vanilla (Черная ваниль)",c:"Десерты"},{b:"Overdose",l:"",n:"Blueberry 2022 (Черника года)",c:"Ягоды"},{b:"Overdose",l:"",n:"Brumblebee (Клубника, Ежевика, Голубика)",c:"Ягоды"},{b:"Overdose",l:"",n:"Carolina (Каролина)",c:"Безарома"},{b:"Overdose",l:"",n:"Curant Black (Чёрная смородина)",c:"Ягоды"},{b:"Overdose",l:"",n:"Curant Mead (Смородиновая медовуха)",c:"Ягоды"},{b:"Overdose",l:"",n:"Dear Pear (Домашняя Груша)",c:"Фрукты"},{b:"Overdose",l:"",n:"Expertmint (Мята)",c:"Травы"},{b:"Overdose",l:"",n:"Fantola (Тропическая Газировка)",c:"Тропики"},{b:"Overdose",l:"",n:"Fig Lemonade (Тропический Лимонад)",c:"Фрукты"},{b:"Overdose",l:"",n:"Frustyle (Кактус-лайм)",c:"Прочее"},{b:"Overdose",l:"",n:"Fruttella (Фруктовая Конфета)",c:"Десерты"},{b:"Overdose",l:"",n:"Gin Spritz (Джин Апероль Шприц)",c:"Алкоголь"},{b:"Overdose",l:"",n:"Gin Watermelon (Арбузный Джин)",c:"Алкоголь"},{b:"Overdose",l:"",n:"Goa Feijoa (Фейхоа с Гоа)",c:"Тропики"},{b:"Overdose",l:"",n:"Grapple (Виноградное Яблоко)",c:"Фрукты"},{b:"Overdose",l:"",n:"Guajava (Экзотическая Гуава)",c:"Тропики"},{b:"Overdose",l:"",n:"Imperial Cola (Имперская кола)",c:"Прочее"},{b:"Overdose",l:"",n:"Kashmir Citrus (Кашмир Цитрус)",c:"Специи"},{b:"Overdose",l:"",n:"Kashmir Peach (Пряный Персик)",c:"Специи"},{b:"Overdose",l:"",n:"Kiwi (Киви)",c:"Тропики"},{b:"Overdose",l:"",n:"Kvazar Yuzu (Юдзу, ветивер, мята)",c:"Цитрусы"},{b:"Overdose",l:"",n:"Lime-Lemon (Лимон-лайм)",c:"Цитрусы"},{b:"Overdose",l:"",n:"Lost Futura (Мускусная вишня)",c:"Ягоды"},{b:"Overdose",l:"",n:"Lotus Berry (Лотос, Вишня, Земляника)",c:"Ягоды"},{b:"Overdose",l:"",n:"Manila Malina (Филиппинская Малина)",c:"Ягоды"},{b:"Overdose",l:"",n:"Maraschino Cherry (Коктейльная Вишня)",c:"Ягоды"},{b:"Overdose",l:"",n:"Masala Tea (Чай Масала)",c:"Чай"},{b:"Overdose",l:"",n:"Melon Berry (Ягодная Дыня)",c:"Прочее"},{b:"Overdose",l:"",n:"Orange Soda (Апельсиновая Газировка)",c:"Цитрусы"},{b:"Overdose",l:"",n:"Overcola (Кола)",c:"Прочее"},{b:"Overdose",l:"",n:"Peach (Персик)",c:"Фрукты"},{b:"Overdose",l:"",n:"Peach Iced Tea (Персиковый Чай)",c:"Чай"},{b:"Overdose",l:"",n:"Peanut Stout (Арахисовый стаут)",c:"Алкоголь"},{b:"Overdose",l:"",n:"Pineapple Chunks (Ананасовые Кусочки)",c:"Тропики"},{b:"Overdose",l:"",n:"Pomodoro Gose (Томатный гозе с чили)",c:"Гастрономия"},{b:"Overdose",l:"",n:"Samarkand Melon (Самаркандская дыня)",c:"Фрукты"},{b:"Overdose",l:"",n:"Sandal (Ароматный Сандал)",c:"Парфюм"},{b:"Overdose",l:"",n:"Spiced Ulun (Пряный Улун)",c:"Чай"},{b:"Overdose",l:"",n:"Stellar Grape (Винтервуд, виноград, тонка)",c:"Ягоды"},{b:"Overdose",l:"",n:"Strawberry (Клубника)",c:"Ягоды"},{b:"Overdose",l:"",n:"Strawberry Basil (Клубника-базилик)",c:"Прочее"},{b:"Overdose",l:"",n:"Strawberry Kiwi (Клубника-киви)",c:"Прочее"},{b:"Overdose",l:"",n:"Tarhun (Лимонад Тархун)",c:"Травы"},{b:"Overdose",l:"",n:"Tequila Diabla (Текила)",c:"Алкоголь"},{b:"Overdose",l:"",n:"Waffles (Вафли)",c:"Десерты"},{b:"Overdose",l:"",n:"Walnut (Грецкий орех)",c:"Орехи"},{b:"Overdose",l:"",n:"Wintergreen (Винтергрин)",c:"Травы"},{b:"Overdose",l:"",n:"Фанта Окинава",c:"Цитрусы"},{b:"Overdose",l:"",n:"Фиолетовый скиттлз",c:"Десерты"},
+    {b:"Oven",l:"",n:"Black currant (Черная смородина)",c:"Ягоды"},{b:"Oven",l:"",n:"Cherry Rom (Вишневый ром)",c:"Алкоголь"},{b:"Oven",l:"",n:"Fusion tea (Зеленый чай с ягодами)",c:"Чай"},{b:"Oven",l:"",n:"Jalapa base (Без аромата)",c:"Безарома"},{b:"Oven",l:"",n:"Matcha (Матча)",c:"Чай"},{b:"Oven",l:"",n:"Passion bliss (Маракуйя)",c:"Тропики"},{b:"Oven",l:"",n:"Plum soul (Слива)",c:"Фрукты"},{b:"Oven",l:"",n:"Prune Cake (Черносливовый десерт)",c:"Десерты"},{b:"Oven",l:"",n:"Red apple (Красное яблоко)",c:"Фрукты"},{b:"Oven",l:"",n:"Red Fury (Барбарисовый энергетик)",c:"Прочее"},{b:"Oven",l:"",n:"Red Gooseberry (Красный крыжовник)",c:"Ягоды"},{b:"Oven",l:"",n:"Sunny apricot (Абрикос)",c:"Фрукты"},{b:"Oven",l:"",n:"Sweet cherry (Черешня)",c:"Ягоды"},{b:"Oven",l:"",n:"Tangelo Twist (Танжело)",c:"Цитрусы"},{b:"Oven",l:"",n:"Ананас",c:"Тропики"},{b:"Oven",l:"",n:"Арбуз",c:"Ягоды"},{b:"Oven",l:"",n:"Бамбл",c:"Десерты"},{b:"Oven",l:"",n:"Клубника",c:"Ягоды"},{b:"Oven",l:"",n:"Клюквенный сорбет",c:"Ягоды"},{b:"Oven",l:"",n:"Лайм",c:"Цитрусы"},{b:"Oven",l:"",n:"Лесные Ягоды",c:"Ягоды"},{b:"Oven",l:"",n:"Малина",c:"Ягоды"},
+    {b:"Palitra",l:"Классика",n:"Ananas (Ананас)",c:"Тропики"},{b:"Palitra",l:"Классика",n:"Apple (Яблоко)",c:"Фрукты"},{b:"Palitra",l:"Классика",n:"Baikal Loved (Лимонад Байкал)",c:"Травы"},{b:"Palitra",l:"Классика",n:"Bannana Jingles (Банановая жвачка)",c:"Десерты"},{b:"Palitra",l:"Классика",n:"Black currant (Черная Смородина)",c:"Ягоды"},{b:"Palitra",l:"Классика",n:"Blue Berry (Черника, голубика)",c:"Ягоды"},{b:"Palitra",l:"Классика",n:"Cactus Pir (Кактус)",c:"Травы"},{b:"Palitra",l:"Классика",n:"Carrot Fresh (Морковный фреш)",c:"Гастрономия"},{b:"Palitra",l:"Классика",n:"Cherry Tonic (Вишневый Тоник)",c:"Ягоды"},{b:"Palitra",l:"Классика",n:"Cola (Кола)",c:"Прочее"},{b:"Palitra",l:"Классика",n:"Corn Hub (Кукуруза)",c:"Гастрономия"},{b:"Palitra",l:"Классика",n:"Cranberries (Клюква)",c:"Ягоды"},{b:"Palitra",l:"Классика",n:"Cucumber Drink (Огуречный лимонад)",c:"Гастрономия"},{b:"Palitra",l:"Классика",n:"Double Boost (Бустер крепости)",c:"Прочее"},{b:"Palitra",l:"Классика",n:"Double Frost (Бустер свежести)",c:"Прочее"},{b:"Palitra",l:"Классика",n:"Double Sour (Кислый Бустер)",c:"Прочее"},{b:"Palitra",l:"Классика",n:"Garden Berry (Садовые ягоды)",c:"Ягоды"},{b:"Palitra",l:"Классика",n:"Grape green mint (Виноград Мята)",c:"Фрукты"},{b:"Palitra",l:"Классика",n:"Grapefruit juice (Грейпфрутовый сок)",c:"Цитрусы"},{b:"Palitra",l:"Классика",n:"Gum Boom (Жвачка)",c:"Десерты"},{b:"Palitra",l:"Классика",n:"Juicy Peach (Сочный персик)",c:"Фрукты"},{b:"Palitra",l:"Классика",n:"Kiwi Green (Киви Фейхоа)",c:"Тропики"},{b:"Palitra",l:"Классика",n:"Lavender Lemonade (Лавандовый лимонад)",c:"Цветы"},{b:"Palitra",l:"Классика",n:"Lemon marmalade (Лимонный мармелад)",c:"Цитрусы"},{b:"Palitra",l:"Классика",n:"Mango Cream (Сливочный Манго)",c:"Тропики"},{b:"Palitra",l:"Классика",n:"Mara Passion (Маракуйя)",c:"Тропики"},{b:"Palitra",l:"Классика",n:"Margarita (Коктейль Маргарита)",c:"Алкоголь"},{b:"Palitra",l:"Классика",n:"Melon Elderberry (Дыня Бузина)",c:"Фрукты"},{b:"Palitra",l:"Классика",n:"Papaya Pomelo (Помело, папайя)",c:"Тропики"},{b:"Palitra",l:"Классика",n:"Pear Date (Груша Инжир)",c:"Фрукты"},{b:"Palitra",l:"Классика",n:"Pink Moon (Грейпфрут Клубника Малина)",c:"Ягоды"},{b:"Palitra",l:"Классика",n:"Pon Pon Chik (Пончик)",c:"Десерты"},{b:"Palitra",l:"Классика",n:"Pumpkin Yogurt (Тыквенный йогурт)",c:"Десерты"},{b:"Palitra",l:"Классика",n:"Rai Sat (Райский Сад)",c:"Фрукты"},{b:"Palitra",l:"Классика",n:"Samurai Drink (Абсент Маракуйя Лимон)",c:"Алкоголь"},{b:"Palitra",l:"Классика",n:"Sarduri (Фиалка Арбуз)",c:"Цветы"},{b:"Palitra",l:"Классика",n:"Sauvignon Blanc (Новозеландское вино)",c:"Алкоголь"},{b:"Palitra",l:"Классика",n:"Skittlez (Кисло-сладкие конфеты)",c:"Десерты"},{b:"Palitra",l:"Классика",n:"Sour Rasp Berry (Кислая малина)",c:"Ягоды"},{b:"Palitra",l:"Классика",n:"Straw Black Berry (Земляника Ежевика)",c:"Ягоды"},{b:"Palitra",l:"Классика",n:"Strawberry (Клубника)",c:"Ягоды"},{b:"Palitra",l:"Классика",n:"Thyme Tea (Чай с чабрецом)",c:"Чай"},{b:"Palitra",l:"Классика",n:"Vafli USSR (Вафли советские)",c:"Десерты"},{b:"Palitra",l:"Классика",n:"Vanilla (Ваниль)",c:"Десерты"},{b:"Palitra",l:"Классика",n:"Very Berry (Клубника Крыжовник)",c:"Ягоды"},{b:"Palitra",l:"Классика",n:"Wood Berry (Дерево, Ягоды)",c:"Травы"},
+    {b:"Palitra",l:"Heavy",n:"Base (Без ароматизатора)",c:"Безарома"},{b:"Palitra",l:"Heavy",n:"Black Currant (Черная смородина)",c:"Ягоды"},{b:"Palitra",l:"Heavy",n:"Cola (Кола)",c:"Прочее"},{b:"Palitra",l:"Heavy",n:"Feijoa (Фейхоа)",c:"Тропики"},{b:"Palitra",l:"Heavy",n:"Grapefruit (Грейпфрут)",c:"Цитрусы"},{b:"Palitra",l:"Heavy",n:"Jackfruit (Джекфрут)",c:"Тропики"},{b:"Palitra",l:"Heavy",n:"Jasmine (Жасмин)",c:"Цветы"},{b:"Palitra",l:"Heavy",n:"Kiwi (Киви)",c:"Тропики"},{b:"Palitra",l:"Heavy",n:"Lavender (Лаванда)",c:"Цветы"},{b:"Palitra",l:"Heavy",n:"Love 66 (Любовь 66)",c:"Фрукты"},{b:"Palitra",l:"Heavy",n:"Melon (Дыня)",c:"Фрукты"},{b:"Palitra",l:"Heavy",n:"Papaya (Папайя)",c:"Тропики"},{b:"Palitra",l:"Heavy",n:"Peach (Персик)",c:"Фрукты"},{b:"Palitra",l:"Heavy",n:"Perfume (Парфюм)",c:"Парфюм"},{b:"Palitra",l:"Heavy",n:"Raspberry (Малина)",c:"Ягоды"},{b:"Palitra",l:"Heavy",n:"Sweet Pan (Сладкий пан)",c:"Специи"},{b:"Palitra",l:"Heavy",n:"Watermelon (Арбуз)",c:"Фрукты"},{b:"Palitra",l:"Heavy",n:"Wild Strawberry (Земляника)",c:"Ягоды"},
+    {b:"Palitra",l:"Limited",n:"Coconut Wormwood (Кокос, полынь)",c:"Травы"},{b:"Palitra",l:"Limited",n:"Green Peas (Зеленый горошек)",c:"Гастрономия"},{b:"Palitra",l:"Limited",n:"Liteyniy (Пан, гранат)",c:"Специи"},{b:"Palitra",l:"Limited",n:"Mystic (Роза философов)",c:"Цветы"},{b:"Palitra",l:"Limited",n:"Pepper Vanilla (Перец, ваниль)",c:"Специи"},{b:"Palitra",l:"Limited",n:"Pumpkin Yogurt (Тыквенный йогурт)",c:"Десерты"},{b:"Palitra",l:"Limited",n:"Wood Flowers (Дерево, цветы)",c:"Цветы"},{b:"Palitra",l:"Limited",n:"Грибы со сметаной",c:"Гастрономия"},{b:"Palitra",l:"Limited",n:"Пол литра (Настойка на березовых бруньках)",c:"Алкоголь"},{b:"Palitra",l:"Limited",n:"Тэмле Чэчэк (Цветочный кордиал)",c:"Цветы"},{b:"Palitra",l:"Limited",n:"Хлеб с маслом",c:"Гастрономия"},{b:"Palitra",l:"Limited",n:"Шишки (Лесные шишки)",c:"Травы"},
+    {b:"Satyr",l:"Классика",n:"1915 (Цветы Франжипани)",c:"Цветы"},{b:"Satyr",l:"Классика",n:"Acai (Ягоды Асаи)",c:"Ягоды"},{b:"Satyr",l:"Классика",n:"Ana-nas (Ананас)",c:"Тропики"},{b:"Satyr",l:"Классика",n:"Angel Tits (Десертная Вишня)",c:"Десерты"},{b:"Satyr",l:"Классика",n:"Anton-ovka (Двойное Яблоко)",c:"Фрукты"},{b:"Satyr",l:"Классика",n:"Apelmizo (Классический апельсин)",c:"Цитрусы"},{b:"Satyr",l:"Классика",n:"Atacama (Кактус)",c:"Травы"},{b:"Satyr",l:"Классика",n:"Atomic Juice (Фейхоа)",c:"Тропики"},{b:"Satyr",l:"Классика",n:"Babushka (Цитрусовые Леденцы)",c:"Цитрусы"},{b:"Satyr",l:"Классика",n:"Banana (Банан)",c:"Тропики"},{b:"Satyr",l:"Классика",n:"Barberry (Барбарисовая конфета)",c:"Ягоды"},{b:"Satyr",l:"Классика",n:"Black Currant (Черная смородина)",c:"Ягоды"},{b:"Satyr",l:"Классика",n:"Black Ice (Блек айс)",c:"Прочее"},{b:"Satyr",l:"Классика",n:"Blackberry (Ежевика)",c:"Ягоды"},{b:"Satyr",l:"Классика",n:"Blood (Гранатовый сок)",c:"Фрукты"},{b:"Satyr",l:"Классика",n:"Blueberry Nights (Черничный йогурт)",c:"Десерты"},{b:"Satyr",l:"Классика",n:"Bom-Byao (Виноградная газировка)",c:"Фрукты"},{b:"Satyr",l:"Классика",n:"Brownie (Брауни)",c:"Десерты"},{b:"Satyr",l:"Классика",n:"California Cola (Кола)",c:"Прочее"},{b:"Satyr",l:"Классика",n:"Cherry (Вишня)",c:"Ягоды"},{b:"Satyr",l:"Классика",n:"Cherry coca (Вишневая кола)",c:"Прочее"},{b:"Satyr",l:"Классика",n:"Chika (Гуава)",c:"Тропики"},{b:"Satyr",l:"Классика",n:"Chunga-changa (Банан, папайя, йогурт)",c:"Тропики"},{b:"Satyr",l:"Классика",n:"Cubus Rubus (Лесная малина)",c:"Ягоды"},{b:"Satyr",l:"Классика",n:"Dedushka (Земляника)",c:"Ягоды"},{b:"Satyr",l:"Классика",n:"Elki (Ёлки)",c:"Травы"},{b:"Satyr",l:"Классика",n:"Energy (Энергетик)",c:"Прочее"},{b:"Satyr",l:"Классика",n:"Fiji (Экзотический микс)",c:"Тропики"},{b:"Satyr",l:"Классика",n:"Flesh (Гранатовая кожура)",c:"Фрукты"},{b:"Satyr",l:"Классика",n:"Georgia Grapes (Виноград)",c:"Фрукты"},{b:"Satyr",l:"Классика",n:"Go! Go! (Малина, ананас)",c:"Ягоды"},{b:"Satyr",l:"Классика",n:"Good Lemon (Лимон)",c:"Цитрусы"},{b:"Satyr",l:"Классика",n:"Green Joy (Гуанабана, карамбола)",c:"Тропики"},{b:"Satyr",l:"Классика",n:"Griffinberry (Чарующая шелковица)",c:"Ягоды"},{b:"Satyr",l:"Классика",n:"Guns n' Waffles (Вафли)",c:"Десерты"},{b:"Satyr",l:"Классика",n:"Hamster Holiday (Арбузная жвачка)",c:"Десерты"},{b:"Satyr",l:"Классика",n:"Hawaii (Кокос, черника, ананас)",c:"Тропики"},{b:"Satyr",l:"Классика",n:"Ice Watermelon (Ледяной арбуз)",c:"Фрукты"},{b:"Satyr",l:"Классика",n:"Iroquois (Желтый киви)",c:"Тропики"},{b:"Satyr",l:"Классика",n:"Isabel (Базилик)",c:"Травы"},{b:"Satyr",l:"Классика",n:"Jah Grapefruit (Грейпфрут)",c:"Цитрусы"},{b:"Satyr",l:"Классика",n:"Java (Экзотический ракум)",c:"Тропики"},{b:"Satyr",l:"Классика",n:"Kickstart my Heart (Миндаль, шафран)",c:"Орехи"},{b:"Satyr",l:"Классика",n:"Kiss-Kiss (Соленая Карамель)",c:"Десерты"},{b:"Satyr",l:"Классика",n:"Kvas (Квас)",c:"Прочее"},{b:"Satyr",l:"Классика",n:"Lastochka (Лесные ягоды/Сирень)",c:"Ягоды"},{b:"Satyr",l:"Классика",n:"Lime (Лайм)",c:"Цитрусы"},{b:"Satyr",l:"Классика",n:"Lotus (Цветы Лотоса)",c:"Цветы"},{b:"Satyr",l:"Классика",n:"Mangosteen (Мангостин)",c:"Тропики"},{b:"Satyr",l:"Классика",n:"Margarita (Коктейль маргарита)",c:"Алкоголь"},{b:"Satyr",l:"Классика",n:"Melon Sun (Дыня)",c:"Фрукты"},{b:"Satyr",l:"Классика",n:"Milfa (Спелое манго)",c:"Тропики"},{b:"Satyr",l:"Классика",n:"Milk Shot (Вареная сгущенка)",c:"Десерты"},{b:"Satyr",l:"Классика",n:"Moon Peach (Персик)",c:"Фрукты"},{b:"Satyr",l:"Классика",n:"Pan Satyr (Индийские специи)",c:"Специи"},{b:"Satyr",l:"Классика",n:"Pink Wine (Розовое вино)",c:"Алкоголь"},{b:"Satyr",l:"Классика",n:"Pixie (Черёмуха Жасмин)",c:"Цветы"},{b:"Satyr",l:"Классика",n:"Prickly Apple (Колючее яблоко)",c:"Фрукты"},{b:"Satyr",l:"Классика",n:"Pussy Fruit (Питайа)",c:"Тропики"},{b:"Satyr",l:"Классика",n:"Queen of Persia (Бархатный Персик)",c:"Фрукты"},{b:"Satyr",l:"Классика",n:"Red Hood (Клубника со сливками)",c:"Ягоды"},{b:"Satyr",l:"Классика",n:"Sakura Expert (Молодые цветы сакуры)",c:"Цветы"},{b:"Satyr",l:"Классика",n:"Skazka (Сказочная Земляника)",c:"Ягоды"},{b:"Satyr",l:"Классика",n:"Tochka G (Клубничный Малибу)",c:"Ягоды"},{b:"Satyr",l:"Классика",n:"Turbo (Апельсиновая шипучка)",c:"Цитрусы"},{b:"Satyr",l:"Классика",n:"Tyanka (Зеленое манго)",c:"Тропики"},{b:"Satyr",l:"Классика",n:"Watermelon (Арбуз)",c:"Фрукты"},{b:"Satyr",l:"Классика",n:"Witch (Бузина)",c:"Ягоды"},{b:"Satyr",l:"Классика",n:"Worms (Мармеладные Червячки)",c:"Десерты"},{b:"Satyr",l:"Классика",n:"Кощей (Старицкая земляника)",c:"Ягоды"},
+    {b:"Satyr",l:"Platinum",n:"Bohemia Rubi (Богемский Рубин)",c:"Алкоголь"},{b:"Satyr",l:"Platinum",n:"Bro Rum 1888 (Ром)",c:"Алкоголь"},{b:"Satyr",l:"Platinum",n:"Grinder (Гриндер)",c:"Безарома"},{b:"Satyr",l:"Platinum",n:"Jager (Егермейстер)",c:"Алкоголь"},{b:"Satyr",l:"Platinum",n:"Porto vintage (Португальский стиль)",c:"Алкоголь"},{b:"Satyr",l:"Platinum",n:"Triple Cack (Макаллан)",c:"Алкоголь"},
+    {b:"Satyr",l:"Brilliant",n:"Aqua vitae (Источник жизни)",c:"Безарома"},{b:"Satyr",l:"Brilliant",n:"Basis Moscow (Никарагуанский бленд)",c:"Безарома"},{b:"Satyr",l:"Brilliant",n:"Suzdal (Суздаль Блюз)",c:"Безарома"},{b:"Satyr",l:"Brilliant",n:"Uno peso (Народный бриллиант)",c:"Безарома"},{b:"Satyr",l:"Brilliant",n:"Базис Россия (Великая держава)",c:"Безарома"},{b:"Satyr",l:"Brilliant",n:"МОРЕ",c:"Безарома"},{b:"Satyr",l:"Brilliant",n:"№1 Nicaragua Ligero (Бобы, специи, древесные)",c:"Безарома"},{b:"Satyr",l:"Brilliant",n:"№2 Cubita Colombia (Семечки, кора)",c:"Безарома"},{b:"Satyr",l:"Brilliant",n:"№3 Cubano Ligero Viso (Шоколад, специи, орехи)",c:"Безарома"},
+    {b:"Satyr",l:"Old School",n:"Black Jack (Берли и вирджиния теннеси)",c:"Безарома"},{b:"Satyr",l:"Old School",n:"Bootlegger Brothers (Кентукки Мэйкерс Марк)",c:"Алкоголь"},{b:"Satyr",l:"Old School",n:"Burley Cognac (Французский берли)",c:"Алкоголь"},{b:"Satyr",l:"Old School",n:"Burley Cointreau (Берли на цитрусах)",c:"Алкоголь"},{b:"Satyr",l:"Old School",n:"Cubana Sunset (Ориентал и берли на цитрусах)",c:"Цитрусы"},{b:"Satyr",l:"Old School",n:"Duebeck Jagermeister (Ориентал на травах)",c:"Алкоголь"},{b:"Satyr",l:"Old School",n:"Exalibur (Орехи, торф)",c:"Орехи"},{b:"Satyr",l:"Old School",n:"Horizon (Специи, мед, копченость)",c:"Специи"},{b:"Satyr",l:"Old School",n:"Ipa Vol.2 (Пиво, цитрусы, фрукты)",c:"Алкоголь"},{b:"Satyr",l:"Old School",n:"Nat (Грецкий орех, фундук)",c:"Орехи"},{b:"Satyr",l:"Old School",n:"Neft (Берли вирджиния и ориенталы)",c:"Безарома"},{b:"Satyr",l:"Old School",n:"Queen Anne's Revenge (Индийский берли)",c:"Безарома"},{b:"Satyr",l:"Old School",n:"Saturn (Терзающий плоть)",c:"Безарома"},{b:"Satyr",l:"Old School",n:"White (Индийский берли)",c:"Безарома"},{b:"Satyr",l:"Old School",n:"Балалайка (Русский Характер)",c:"Безарома"},{b:"Satyr",l:"Old School",n:"Бесприданница (Горячее сердце)",c:"Безарома"},{b:"Satyr",l:"Old School",n:"Довод",c:"Безарома"},{b:"Satyr",l:"Old School",n:"Нежность (Обвивающей любви)",c:"Безарома"},{b:"Satyr",l:"Old School",n:"Распутная девка (Настоящий берли)",c:"Безарома"},{b:"Satyr",l:"Old School",n:"Элизиум (Елисейские поля)",c:"Безарома"},
+    {b:"Sebero",l:"Классика",n:"Абрикос",c:"Фрукты"},{b:"Sebero",l:"Классика",n:"Ананас",c:"Тропики"},{b:"Sebero",l:"Классика",n:"Арбуз-Дыня",c:"Фрукты"},{b:"Sebero",l:"Классика",n:"Арбузно-Дынная Кола",c:"Прочее"},{b:"Sebero",l:"Классика",n:"Арктик (Холод)",c:"Прочее"},{b:"Sebero",l:"Классика",n:"Баблгам",c:"Десерты"},{b:"Sebero",l:"Классика",n:"Банан-клубника",c:"Ягоды"},{b:"Sebero",l:"Классика",n:"Банан-шоколад",c:"Десерты"},{b:"Sebero",l:"Классика",n:"Барбарис",c:"Ягоды"},{b:"Sebero",l:"Классика",n:"Бузина и морошка",c:"Ягоды"},{b:"Sebero",l:"Классика",n:"Ваниль",c:"Десерты"},{b:"Sebero",l:"Классика",n:"Виноград",c:"Фрукты"},{b:"Sebero",l:"Классика",n:"Вишня-Гранат",c:"Ягоды"},{b:"Sebero",l:"Классика",n:"Голубика",c:"Ягоды"},{b:"Sebero",l:"Классика",n:"Грушевый фостер",c:"Фрукты"},{b:"Sebero",l:"Классика",n:"Ежевика",c:"Ягоды"},{b:"Sebero",l:"Классика",n:"Кедровый орех",c:"Орехи"},{b:"Sebero",l:"Классика",n:"Киви",c:"Тропики"},{b:"Sebero",l:"Классика",n:"Кизиловая конфета",c:"Ягоды"},{b:"Sebero",l:"Классика",n:"Клубника",c:"Ягоды"},{b:"Sebero",l:"Классика",n:"Клубника-Гуава",c:"Ягоды"},{b:"Sebero",l:"Классика",n:"Клубничная Жвачка",c:"Десерты"},{b:"Sebero",l:"Классика",n:"Кола",c:"Прочее"},{b:"Sebero",l:"Классика",n:"Красный Апельсин и Бергамот",c:"Цитрусы"},{b:"Sebero",l:"Классика",n:"Кукуруза",c:"Гастрономия"},{b:"Sebero",l:"Классика",n:"Лимончелло",c:"Алкоголь"},{b:"Sebero",l:"Классика",n:"Малина",c:"Ягоды"},{b:"Sebero",l:"Классика",n:"Малина, Красная смородина, Черника",c:"Ягоды"},{b:"Sebero",l:"Классика",n:"Манго",c:"Тропики"},{b:"Sebero",l:"Классика",n:"Маракуйя",c:"Тропики"},{b:"Sebero",l:"Классика",n:"Мармеладные белые мишки",c:"Десерты"},{b:"Sebero",l:"Классика",n:"Мармеладные зеленые мишки",c:"Десерты"},{b:"Sebero",l:"Классика",n:"Мармеладные красные мишки",c:"Десерты"},{b:"Sebero",l:"Классика",n:"Молочный коктейль с земляникой",c:"Десерты"},{b:"Sebero",l:"Классика",n:"Мороженое с шоколадной крошкой",c:"Десерты"},{b:"Sebero",l:"Классика",n:"Папайя",c:"Тропики"},{b:"Sebero",l:"Классика",n:"Пудинг",c:"Десерты"},{b:"Sebero",l:"Классика",n:"Ревень с черной смородиной",c:"Ягоды"},{b:"Sebero",l:"Классика",n:"Сладкое молоко",c:"Десерты"},{b:"Sebero",l:"Классика",n:"Смородиновые леденцы",c:"Ягоды"},{b:"Sebero",l:"Классика",n:"Сочная дыня",c:"Фрукты"},{b:"Sebero",l:"Классика",n:"Сочный персик",c:"Фрукты"},{b:"Sebero",l:"Классика",n:"Стопка",c:"Алкоголь"},{b:"Sebero",l:"Классика",n:"Фейхоа",c:"Тропики"},{b:"Sebero",l:"Классика",n:"Цитрусовый шок",c:"Цитрусы"},{b:"Sebero",l:"Классика",n:"Черника",c:"Ягоды"},{b:"Sebero",l:"Классика",n:"Энергетик",c:"Прочее"},{b:"Sebero",l:"Классика",n:"Ягодный сорбет",c:"Ягоды"},
+    {b:"Sebero",l:"Black",n:"Amarena Cherry (Вишня)",c:"Ягоды"},{b:"Sebero",l:"Black",n:"Color of India (Карри)",c:"Специи"},{b:"Sebero",l:"Black",n:"Nitro (Нитро)",c:"Прочее"},{b:"Sebero",l:"Black",n:"Prunes (Чернослив)",c:"Фрукты"},{b:"Sebero",l:"Black",n:"Ананас",c:"Тропики"},{b:"Sebero",l:"Black",n:"Ананас-маракуйя",c:"Тропики"},{b:"Sebero",l:"Black",n:"Арбуз-Дыня",c:"Фрукты"},{b:"Sebero",l:"Black",n:"Бабл гам с цитрусом (дель Торо)",c:"Десерты"},{b:"Sebero",l:"Black",n:"Баблгам",c:"Десерты"},{b:"Sebero",l:"Black",n:"Барбарис",c:"Ягоды"},{b:"Sebero",l:"Black",n:"Барбарисовая шипучка",c:"Ягоды"},{b:"Sebero",l:"Black",n:"Ваниль",c:"Десерты"},{b:"Sebero",l:"Black",n:"Вестерн",c:"Безарома"},{b:"Sebero",l:"Black",n:"Виноград",c:"Фрукты"},{b:"Sebero",l:"Black",n:"Вишневая шипучка",c:"Ягоды"},{b:"Sebero",l:"Black",n:"Вишня",c:"Ягоды"},{b:"Sebero",l:"Black",n:"Голубика",c:"Ягоды"},{b:"Sebero",l:"Black",n:"Грейпфрут",c:"Цитрусы"},{b:"Sebero",l:"Black",n:"Грейпфрутовый тоник",c:"Цитрусы"},{b:"Sebero",l:"Black",n:"Дикие Ягоды",c:"Ягоды"},{b:"Sebero",l:"Black",n:"Дыня, Абрикос, Ваниль",c:"Фрукты"},{b:"Sebero",l:"Black",n:"Дюшес",c:"Фрукты"},{b:"Sebero",l:"Black",n:"Ежевика и голубика",c:"Ягоды"},{b:"Sebero",l:"Black",n:"Жвачка Лав Из",c:"Десерты"},{b:"Sebero",l:"Black",n:"Зеленая Груша",c:"Фрукты"},{b:"Sebero",l:"Black",n:"Йогурт Персик-дыня",c:"Десерты"},{b:"Sebero",l:"Black",n:"Киви",c:"Тропики"},{b:"Sebero",l:"Black",n:"Кислая клюква",c:"Ягоды"},{b:"Sebero",l:"Black",n:"Кислый Лимон",c:"Цитрусы"},{b:"Sebero",l:"Black",n:"Клубника",c:"Ягоды"},{b:"Sebero",l:"Black",n:"Клубника-Банан",c:"Ягоды"},{b:"Sebero",l:"Black",n:"Клубника-Гуава",c:"Ягоды"},{b:"Sebero",l:"Black",n:"Кола",c:"Прочее"},{b:"Sebero",l:"Black",n:"Красный скитлс",c:"Десерты"},{b:"Sebero",l:"Black",n:"Лавандовый тоник",c:"Цветы"},{b:"Sebero",l:"Black",n:"Лимонная шипучка",c:"Цитрусы"},{b:"Sebero",l:"Black",n:"Лимончелло",c:"Алкоголь"},{b:"Sebero",l:"Black",n:"Малина",c:"Ягоды"},{b:"Sebero",l:"Black",n:"Малиновый рафаэлло",c:"Десерты"},{b:"Sebero",l:"Black",n:"Манго-йогурт",c:"Тропики"},{b:"Sebero",l:"Black",n:"Мармеладные мишки",c:"Десерты"},{b:"Sebero",l:"Black",n:"Ревень и смородина",c:"Ягоды"},{b:"Sebero",l:"Black",n:"Сладкий кактус",c:"Травы"},{b:"Sebero",l:"Black",n:"Смородиновая шипучка",c:"Ягоды"},{b:"Sebero",l:"Black",n:"Сникерс",c:"Десерты"},{b:"Sebero",l:"Black",n:"Сок мультифрукт",c:"Фрукты"},{b:"Sebero",l:"Black",n:"Спелый манго",c:"Тропики"},{b:"Sebero",l:"Black",n:"Фруктовый милкшейк",c:"Десерты"},{b:"Sebero",l:"Black",n:"Цитрусовый лимонад (Маунтин дью)",c:"Цитрусы"},{b:"Sebero",l:"Black",n:"Чародей Суница (Земляничный йогурт)",c:"Десерты"},{b:"Sebero",l:"Black",n:"Черника",c:"Ягоды"},{b:"Sebero",l:"Black",n:"Черничная шипучка",c:"Ягоды"},{b:"Sebero",l:"Black",n:"Яблочная шипучка",c:"Фрукты"},{b:"Sebero",l:"Black",n:"Яблочный сок",c:"Фрукты"},{b:"Sebero",l:"Black",n:"Ягодный тоник",c:"Ягоды"},
+    {b:"Sebero",l:"Гид",n:"Амстердам (Ревень, земляника, малина)",c:"Ягоды"},{b:"Sebero",l:"Гид",n:"Атланта (Кола, Манго, Лесные ягоды)",c:"Ягоды"},{b:"Sebero",l:"Гид",n:"Бухара (Хурма, Мята, Чили)",c:"Фрукты"},{b:"Sebero",l:"Гид",n:"Валенсия (Жвачка Клубника-Манго)",c:"Десерты"},{b:"Sebero",l:"Гид",n:"Лиссабон (Розмарин, грейпфрут, алоэ)",c:"Цитрусы"},{b:"Sebero",l:"Гид",n:"Мехико (Коктейль Палома, Грейпфрут, Лайм)",c:"Алкоголь"},{b:"Sebero",l:"Гид",n:"Ницца (Киви, алоэ, щавель)",c:"Тропики"},{b:"Sebero",l:"Гид",n:"Омск (Клубника, брусника, сибирские травы)",c:"Ягоды"},{b:"Sebero",l:"Гид",n:"Пафос (Арбуз, Малина, Смородина)",c:"Ягоды"},{b:"Sebero",l:"Гид",n:"Сумба (Клубника, Киви, Фейхоа)",c:"Ягоды"},{b:"Sebero",l:"Гид",n:"Тбилиси (Виноград, Грейпфрут, Фейхоа)",c:"Фрукты"},{b:"Sebero",l:"Гид",n:"Токио (Грейпфрут, Папайя, Манго)",c:"Тропики"},
+    {b:"Sebero",l:"Cigar",n:"Cigar Base (Безарома)",c:"Безарома"},{b:"Sebero",l:"Cigar",n:"Cigar Cherry (Вишня)",c:"Ягоды"},{b:"Sebero",l:"Cigar",n:"Cigar Vanilla (Ваниль)",c:"Десерты"},
+    {b:"Starline",l:"",n:"Ананас",c:"Тропики"},{b:"Starline",l:"",n:"Банановый маршмеллоу",c:"Десерты"},{b:"Starline",l:"",n:"Бельгийские вафли",c:"Десерты"},{b:"Starline",l:"",n:"Ваниль",c:"Десерты"},{b:"Starline",l:"",n:"Ванильная кола",c:"Прочее"},{b:"Starline",l:"",n:"Виноградная содовая",c:"Фрукты"},{b:"Starline",l:"",n:"Виноградное желе",c:"Фрукты"},{b:"Starline",l:"",n:"Вишня",c:"Ягоды"},{b:"Starline",l:"",n:"Восточный цитрус",c:"Цитрусы"},{b:"Starline",l:"",n:"Груша",c:"Фрукты"},{b:"Starline",l:"",n:"Дыня",c:"Фрукты"},{b:"Starline",l:"",n:"Ежевика",c:"Ягоды"},{b:"Starline",l:"",n:"Зелёный фреш",c:"Травы"},{b:"Starline",l:"",n:"Земляника",c:"Ягоды"},{b:"Starline",l:"",n:"Земляника со сливками",c:"Ягоды"},{b:"Starline",l:"",n:"Индийский десерт",c:"Десерты"},{b:"Starline",l:"",n:"Какао",c:"Десерты"},{b:"Starline",l:"",n:"Киви смузи",c:"Тропики"},{b:"Starline",l:"",n:"Кислые мармеладки",c:"Десерты"},{b:"Starline",l:"",n:"Клубничная конфета",c:"Ягоды"},{b:"Starline",l:"",n:"Клубничный мильфей",c:"Десерты"},{b:"Starline",l:"",n:"Клубничный мохито",c:"Алкоголь"},{b:"Starline",l:"",n:"Кокосовое молоко",c:"Тропики"},{b:"Starline",l:"",n:"Лаймовый сорбет",c:"Цитрусы"},{b:"Starline",l:"",n:"Лемонграсс",c:"Травы"},{b:"Starline",l:"",n:"Лимон 2.0",c:"Цитрусы"},{b:"Starline",l:"",n:"Лимонная шипучка",c:"Цитрусы"},{b:"Starline",l:"",n:"Малина",c:"Ягоды"},{b:"Starline",l:"",n:"Малиновые вафли",c:"Десерты"},{b:"Starline",l:"",n:"Манго (Мангус)",c:"Тропики"},{b:"Starline",l:"",n:"Маракуйя",c:"Тропики"},{b:"Starline",l:"",n:"Мятная пастилка",c:"Травы"},{b:"Starline",l:"",n:"Нектарин",c:"Фрукты"},{b:"Starline",l:"",n:"Оранжина",c:"Цитрусы"},{b:"Starline",l:"",n:"Папайя",c:"Тропики"},{b:"Starline",l:"",n:"Персик",c:"Фрукты"},{b:"Starline",l:"",n:"Свободная Куба",c:"Алкоголь"},{b:"Starline",l:"",n:"Сливочный крем",c:"Десерты"},{b:"Starline",l:"",n:"Смородиновый сорбет",c:"Ягоды"},{b:"Starline",l:"",n:"Тропический смузи",c:"Тропики"},{b:"Starline",l:"",n:"Черничный крамбл",c:"Десерты"},{b:"Starline",l:"",n:"Экзотические фрукты",c:"Тропики"},{b:"Starline",l:"",n:"Энергетик",c:"Прочее"},{b:"Starline",l:"",n:"Яблочный сок",c:"Фрукты"},{b:"Starline",l:"",n:"Ягодный попкорн",c:"Десерты"},{b:"Starline",l:"",n:"Ягодный сорбет",c:"Ягоды"},
+    {b:"Tangiers",l:"Noir",n:"2005 Blueberry (Черника)",c:"Ягоды"},{b:"Tangiers",l:"Noir",n:"Bacon (Бекон)",c:"Гастрономия"},{b:"Tangiers",l:"Noir",n:"Basil Strawberry (Базилик-клубника)",c:"Ягоды"},{b:"Tangiers",l:"Noir",n:"Blitzsturm (Лаванда и мята)",c:"Цветы"},{b:"Tangiers",l:"Noir",n:"Blueberry Grapefruit (Черника, грейпфрут, лимон)",c:"Ягоды"},{b:"Tangiers",l:"Noir",n:"Cane Mint (Тростниковая Мята)",c:"Травы"},{b:"Tangiers",l:"Noir",n:"Chai (Чай)",c:"Чай"},{b:"Tangiers",l:"Noir",n:"Cherry Limeade (Вишня и лайм)",c:"Ягоды"},{b:"Tangiers",l:"Noir",n:"Cilantro Pineapple (Ананас и кинза)",c:"Тропики"},{b:"Tangiers",l:"Noir",n:"Cookie Dough (Тесто для печенья)",c:"Десерты"},{b:"Tangiers",l:"Noir",n:"Cool Strawberry (Клубничный леденец)",c:"Ягоды"},{b:"Tangiers",l:"Noir",n:"Cucumber Lavender (Лимонад огурец-лаванда)",c:"Гастрономия"},{b:"Tangiers",l:"Noir",n:"Double Orange (Апельсин, лимон, роза, лакрица)",c:"Цитрусы"},{b:"Tangiers",l:"Noir",n:"Eric's Mango (Манго)",c:"Тропики"},{b:"Tangiers",l:"Noir",n:"Foreplay on the Peach (Персик и дыня)",c:"Фрукты"},{b:"Tangiers",l:"Noir",n:"Holyday Punch (Цитрус, клюква, специи)",c:"Цитрусы"},{b:"Tangiers",l:"Noir",n:"Horchata (Орчата / Миндальный напиток)",c:"Десерты"},{b:"Tangiers",l:"Noir",n:"I'm coming to get you Varvara (Дыня и базилик)",c:"Фрукты"},{b:"Tangiers",l:"Noir",n:"It's Like That One Breakfast Cereal (Овсяные хлопья)",c:"Десерты"},{b:"Tangiers",l:"Noir",n:"Kashmir (Индийские специи)",c:"Специи"},{b:"Tangiers",l:"Noir",n:"Kashmir Apple (Яблоко и специи)",c:"Специи"},{b:"Tangiers",l:"Noir",n:"Kashmir Black (Ежевика, лимон, лаванда, специи)",c:"Специи"},{b:"Tangiers",l:"Noir",n:"Kashmir Cherry (Вишня и специи)",c:"Специи"},{b:"Tangiers",l:"Noir",n:"Kashmir Guajava (Гуава и специи)",c:"Специи"},{b:"Tangiers",l:"Noir",n:"Kashmir Lime (Лайм и специи)",c:"Специи"},{b:"Tangiers",l:"Noir",n:"Kashmir Mango (Манго и специи)",c:"Специи"},{b:"Tangiers",l:"Noir",n:"Kashmir Peach (Персик и специи)",c:"Специи"},{b:"Tangiers",l:"Noir",n:"Key Lime Pie (Лаймовый пирог)",c:"Десерты"},{b:"Tangiers",l:"Noir",n:"Lemon-Lime (Лимон и лайм)",c:"Цитрусы"},{b:"Tangiers",l:"Noir",n:"Mango Fling (Манго, маракуйя и роза)",c:"Тропики"},{b:"Tangiers",l:"Noir",n:"Maraschino Cherry (Коктейльная вишня)",c:"Ягоды"},{b:"Tangiers",l:"Noir",n:"Mimon (Лимон и мята)",c:"Цитрусы"},{b:"Tangiers",l:"Noir",n:"Mixed Fruit (Мультифрукт и ягоды)",c:"Фрукты"},{b:"Tangiers",l:"Noir",n:"Muerte Por Arroz (Рисовый пудинг с корицей)",c:"Десерты"},{b:"Tangiers",l:"Noir",n:"Nectarine (Нектарин)",c:"Фрукты"},{b:"Tangiers",l:"Noir",n:"Ololiuqui (Кола и лайм)",c:"Прочее"},{b:"Tangiers",l:"Noir",n:"Orange Soda (Апельсиновая газировка)",c:"Цитрусы"},{b:"Tangiers",l:"Noir",n:"Papa's Foreplay (Манго, персик и мята)",c:"Тропики"},{b:"Tangiers",l:"Noir",n:"Papaya Sorbet (Мороженое с папайей)",c:"Тропики"},{b:"Tangiers",l:"Noir",n:"Passionfruit Lemonade (Лимонад маракуйя)",c:"Тропики"},{b:"Tangiers",l:"Noir",n:"Pineapple (Ананас)",c:"Тропики"},{b:"Tangiers",l:"Noir",n:"Pinepas (Ананас и маракуйя)",c:"Тропики"},{b:"Tangiers",l:"Noir",n:"Pink Grapefruit (Грейпфрут)",c:"Цитрусы"},{b:"Tangiers",l:"Noir",n:"Pumpkin (Тыква)",c:"Гастрономия"},{b:"Tangiers",l:"Noir",n:"Rangoon Sunrise (Джекфрут и апельсин)",c:"Тропики"},{b:"Tangiers",l:"Noir",n:"Schnozzberry (Черника, ежевика и малина)",c:"Ягоды"},{b:"Tangiers",l:"Noir",n:"Sour Watermelon (Арбуз и лимон)",c:"Фрукты"},{b:"Tangiers",l:"Noir",n:"Static Starlight (Виноград, лимон и роза)",c:"Цветы"},{b:"Tangiers",l:"Noir",n:"Strawberry (Клубника)",c:"Ягоды"},{b:"Tangiers",l:"Noir",n:"Strawberry Lemonade (Клубничный лимонад)",c:"Ягоды"},{b:"Tangiers",l:"Noir",n:"Sunrise (Огурец, манго, киви)",c:"Тропики"},{b:"Tangiers",l:"Noir",n:"Sunset (Ямайский чай, черника, огурец)",c:"Чай"},{b:"Tangiers",l:"Noir",n:"Tropical Punch (Вишня и ананас)",c:"Тропики"},{b:"Tangiers",l:"Noir",n:"Tropical Revenge! (Ананас, груша, апельсин)",c:"Тропики"},{b:"Tangiers",l:"Noir",n:"Watermelon (Арбуз)",c:"Фрукты"},{b:"Tangiers",l:"Noir",n:"Welsh Cream (Сливочный ликер с карамелью)",c:"Алкоголь"},{b:"Tangiers",l:"Noir",n:"Yunnan Shaddock (Азиатское помело и апельсин)",c:"Цитрусы"},
+    {b:"Tangiers",l:"Burley",n:"Brambleberry (Куманика)",c:"Ягоды"},{b:"Tangiers",l:"Burley",n:"Ololiuqui (Кола и Лайм)",c:"Прочее"},{b:"Tangiers",l:"Burley",n:"Prince of Gray (Черный Чай с Цитрусом)",c:"Чай"},{b:"Tangiers",l:"Burley",n:"Static Starlight (Виноград, роза, лимон)",c:"Цветы"},{b:"Tangiers",l:"Burley",n:"Tropical Revenge! (Ананас, Груша, Апельсин)",c:"Тропики"},
+    {b:"Tangiers",l:"F-Line",n:"Experimint (Жвачка с мятой)",c:"Травы"},{b:"Tangiers",l:"F-Line",n:"Kashmir Cherry (Кашмир и Вишня)",c:"Специи"},{b:"Tangiers",l:"F-Line",n:"Orange Soda (Апельсиновая Газировка)",c:"Цитрусы"},{b:"Tangiers",l:"F-Line",n:"Passionfruit (Маракуйя)",c:"Тропики"},{b:"Tangiers",l:"F-Line",n:"Red Tea (Красный чай)",c:"Чай"},{b:"Tangiers",l:"F-Line",n:"Strawberry (Клубника)",c:"Ягоды"},
+    {b:"Tangiers",l:"Birquq",n:"Rangoon Sunrise (Джекфрут и апельсин)",c:"Тропики"},
+    {b:"Trofimoff's",l:"Burley",n:"Abricot (Спелый абрикос)",c:"Фрукты"},{b:"Trofimoff's",l:"Burley",n:"Baileys (Бейлис)",c:"Алкоголь"},{b:"Trofimoff's",l:"Burley",n:"Blueberry (Черника)",c:"Ягоды"},{b:"Trofimoff's",l:"Burley",n:"Cantalupo (Мускусная дыня)",c:"Фрукты"},{b:"Trofimoff's",l:"Burley",n:"Cashmere Guava (Кашмир-гуава)",c:"Специи"},{b:"Trofimoff's",l:"Burley",n:"Cashmere Nectarine (Кашмир-нектарин)",c:"Специи"},{b:"Trofimoff's",l:"Burley",n:"Cocos (Кокос)",c:"Тропики"},{b:"Trofimoff's",l:"Burley",n:"Coke (Классическая кола)",c:"Прочее"},{b:"Trofimoff's",l:"Burley",n:"Cookies (Печенье с топлёным молоком)",c:"Десерты"},{b:"Trofimoff's",l:"Burley",n:"Crespino (Барбарис)",c:"Ягоды"},{b:"Trofimoff's",l:"Burley",n:"Dark Plum (Темная слива)",c:"Фрукты"},{b:"Trofimoff's",l:"Burley",n:"Double Apple (Двойное яблоко)",c:"Фрукты"},{b:"Trofimoff's",l:"Burley",n:"Elder Flowers (Цветы Бузины)",c:"Цветы"},{b:"Trofimoff's",l:"Burley",n:"Fiocchi (Хлопья)",c:"Десерты"},{b:"Trofimoff's",l:"Burley",n:"Grapefruit (Грейпфрут)",c:"Цитрусы"},{b:"Trofimoff's",l:"Burley",n:"Green Apple (Зеленое яблоко)",c:"Фрукты"},{b:"Trofimoff's",l:"Burley",n:"Green tea (Зеленый чай)",c:"Чай"},{b:"Trofimoff's",l:"Burley",n:"Hazelhut (Грецкий орех)",c:"Орехи"},{b:"Trofimoff's",l:"Burley",n:"Hurtleberry (Черная смородина с черникой)",c:"Ягоды"},{b:"Trofimoff's",l:"Burley",n:"Kiwi (Золотое киви)",c:"Тропики"},{b:"Trofimoff's",l:"Burley",n:"Kriek (Бельгийская вишня-черешня)",c:"Ягоды"},{b:"Trofimoff's",l:"Burley",n:"Lavander (Лаванда)",c:"Цветы"},{b:"Trofimoff's",l:"Burley",n:"Limonata (Итальянский аперитив)",c:"Алкоголь"},{b:"Trofimoff's",l:"Burley",n:"Mangifera (Сливочный манго)",c:"Тропики"},{b:"Trofimoff's",l:"Burley",n:"Mint (Мята)",c:"Травы"},{b:"Trofimoff's",l:"Burley",n:"Nobilis (Сосна)",c:"Травы"},{b:"Trofimoff's",l:"Burley",n:"Nurr (Гранат)",c:"Фрукты"},{b:"Trofimoff's",l:"Burley",n:"Old School Orange (Апельсин)",c:"Цитрусы"},{b:"Trofimoff's",l:"Burley",n:"Opuntia pear (Кактусовая груша)",c:"Травы"},{b:"Trofimoff's",l:"Burley",n:"Pan Banan (Банан)",c:"Тропики"},{b:"Trofimoff's",l:"Burley",n:"Passion fruit (Маракуйя)",c:"Тропики"},{b:"Trofimoff's",l:"Burley",n:"Peach / Peche (Персик)",c:"Фрукты"},{b:"Trofimoff's",l:"Burley",n:"Pera (Китайская груша)",c:"Фрукты"},{b:"Trofimoff's",l:"Burley",n:"Pineapple (Ананас)",c:"Тропики"},{b:"Trofimoff's",l:"Burley",n:"Pop Corn (Карамельный попкорн)",c:"Десерты"},{b:"Trofimoff's",l:"Burley",n:"Red currant (Красная смородина)",c:"Ягоды"},{b:"Trofimoff's",l:"Burley",n:"Regan (Красный базилик)",c:"Травы"},{b:"Trofimoff's",l:"Burley",n:"Rose (Яркая роза)",c:"Цветы"},{b:"Trofimoff's",l:"Burley",n:"Ruby Grapes (Виноград Кишмиш)",c:"Фрукты"},{b:"Trofimoff's",l:"Burley",n:"Sri Lanka (Черный чай)",c:"Чай"},{b:"Trofimoff's",l:"Burley",n:"Tangerine (Мандарин)",c:"Цитрусы"},{b:"Trofimoff's",l:"Burley",n:"Watermelon (Арбуз)",c:"Фрукты"},{b:"Trofimoff's",l:"Burley",n:"Wild strawberry (Дикая земляника)",c:"Ягоды"},{b:"Trofimoff's",l:"Burley",n:"Wintergreen (Мятная приправа)",c:"Травы"},{b:"Trofimoff's",l:"Burley",n:"Yelow Lemon (Желтый лимон)",c:"Цитрусы"},
+    {b:"Trofimoff's",l:"Terror",n:"Abricot (Спелый абрикос)",c:"Фрукты"},{b:"Trofimoff's",l:"Terror",n:"Baileys (Бейлис)",c:"Алкоголь"},{b:"Trofimoff's",l:"Terror",n:"Coke (Классическая кола)",c:"Прочее"},{b:"Trofimoff's",l:"Terror",n:"Crespino (Барбарис)",c:"Ягоды"},{b:"Trofimoff's",l:"Terror",n:"Dark Plum (Темная слива)",c:"Фрукты"},{b:"Trofimoff's",l:"Terror",n:"Finlandia Vanila (Ванильная водка с холодком)",c:"Алкоголь"},{b:"Trofimoff's",l:"Terror",n:"Hurtleberry (Черная смородина с черникой)",c:"Ягоды"},{b:"Trofimoff's",l:"Terror",n:"Kriek (Бельгийская вишня-черешня)",c:"Ягоды"},{b:"Trofimoff's",l:"Terror",n:"Mangifera (Сливочный манго)",c:"Тропики"},{b:"Trofimoff's",l:"Terror",n:"Old School Orange (Апельсин)",c:"Цитрусы"},{b:"Trofimoff's",l:"Terror",n:"Pineapple (Ананас)",c:"Тропики"},{b:"Trofimoff's",l:"Terror",n:"Red currant (Красная смородина)",c:"Ягоды"},{b:"Trofimoff's",l:"Terror",n:"Wild strawberry (Дикая земляника)",c:"Ягоды"},
+    {b:"Trofimoff's",l:"No aroma",n:"Cognac (Берли на коньяке)",c:"Алкоголь"},{b:"Trofimoff's",l:"No aroma",n:"Italia (Крепкая безаромка)",c:"Безарома"},{b:"Trofimoff's",l:"No aroma",n:"Jenever (На джине)",c:"Алкоголь"},{b:"Trofimoff's",l:"No aroma",n:"Kentucky (Безарома)",c:"Безарома"},{b:"Trofimoff's",l:"No aroma",n:"Like Zaghoul (Загул)",c:"Безарома"},{b:"Trofimoff's",l:"No aroma",n:"Limocello (На лимонном ликере)",c:"Алкоголь"},{b:"Trofimoff's",l:"No aroma",n:"Ortica (Хмель Pale Ale)",c:"Алкоголь"},{b:"Trofimoff's",l:"No aroma",n:"Shurale (На бальзаме)",c:"Алкоголь"},{b:"Trofimoff's",l:"No aroma",n:"Spirit (Безарома)",c:"Безарома"},{b:"Trofimoff's",l:"No aroma",n:"Tequila (На текиле)",c:"Алкоголь"},{b:"Trofimoff's",l:"No aroma",n:"Virgin (Мягкая безаромка)",c:"Безарома"},
+    {b:"Trofimoff's",l:"Cigar",n:"Connecticut (Коннектикут)",c:"Безарома"},{b:"Trofimoff's",l:"Cigar",n:"Crio (Криолло)",c:"Безарома"},{b:"Trofimoff's",l:"Cigar",n:"Drama (Драма)",c:"Безарома"},{b:"Trofimoff's",l:"Cigar",n:"Pepe (Пепе)",c:"Безарома"},
+    {b:"WTO",l:"Dominicana",n:"Абрикос",c:"Фрукты"},{b:"WTO",l:"Dominicana",n:"Айва и Черимойя",c:"Фрукты"},{b:"WTO",l:"Dominicana",n:"Алоэ",c:"Травы"},{b:"WTO",l:"Dominicana",n:"Ананас",c:"Тропики"},{b:"WTO",l:"Dominicana",n:"Бузина",c:"Ягоды"},{b:"WTO",l:"Dominicana",n:"Восточный десерт",c:"Десерты"},{b:"WTO",l:"Dominicana",n:"Гранат и Томат",c:"Гастрономия"},{b:"WTO",l:"Dominicana",n:"Грецкий орех",c:"Орехи"},{b:"WTO",l:"Dominicana",n:"Гуанабана",c:"Тропики"},{b:"WTO",l:"Dominicana",n:"Какао",c:"Десерты"},{b:"WTO",l:"Dominicana",n:"Карамельный попкорн",c:"Десерты"},{b:"WTO",l:"Dominicana",n:"Карибский ром",c:"Алкоголь"},{b:"WTO",l:"Dominicana",n:"Курага",c:"Фрукты"},{b:"WTO",l:"Dominicana",n:"Курабье",c:"Десерты"},{b:"WTO",l:"Dominicana",n:"Малиновый йогурт",c:"Ягоды"},{b:"WTO",l:"Dominicana",n:"Манговый йогурт",c:"Тропики"},{b:"WTO",l:"Dominicana",n:"Опунция",c:"Травы"},{b:"WTO",l:"Dominicana",n:"Ориджинал (безаромка)",c:"Безарома"},{b:"WTO",l:"Dominicana",n:"Папайя",c:"Тропики"},{b:"WTO",l:"Dominicana",n:"Пина Колада",c:"Алкоголь"},{b:"WTO",l:"Dominicana",n:"Питахайя и Манго",c:"Тропики"},{b:"WTO",l:"Dominicana",n:"Тамаринд",c:"Тропики"},{b:"WTO",l:"Dominicana",n:"Тирамису",c:"Десерты"},{b:"WTO",l:"Dominicana",n:"Тройное яблоко",c:"Фрукты"},{b:"WTO",l:"Dominicana",n:"Тюльпан",c:"Цветы"},{b:"WTO",l:"Dominicana",n:"Удовое дерево",c:"Парфюм"},{b:"WTO",l:"Dominicana",n:"Фейхоа",c:"Тропики"},{b:"WTO",l:"Dominicana",n:"Фенхель и Анис",c:"Специи"},{b:"WTO",l:"Dominicana",n:"Фиалки",c:"Цветы"},{b:"WTO",l:"Dominicana",n:"Фисташки",c:"Орехи"},{b:"WTO",l:"Dominicana",n:"Чай Шри-Ланка",c:"Чай"},{b:"WTO",l:"Dominicana",n:"Черёмуха",c:"Ягоды"},
+    {b:"WTO",l:"Caribbean",n:"Арахис",c:"Орехи"},{b:"WTO",l:"Caribbean",n:"Гуава",c:"Тропики"},{b:"WTO",l:"Caribbean",n:"Джин микс",c:"Алкоголь"},{b:"WTO",l:"Caribbean",n:"Дыня",c:"Фрукты"},{b:"WTO",l:"Caribbean",n:"Зелёный базилик",c:"Травы"},{b:"WTO",l:"Caribbean",n:"Земляника",c:"Ягоды"},{b:"WTO",l:"Caribbean",n:"Карамельный крем",c:"Десерты"},{b:"WTO",l:"Caribbean",n:"Клубника",c:"Ягоды"},{b:"WTO",l:"Caribbean",n:"Крыжовник",c:"Ягоды"},{b:"WTO",l:"Caribbean",n:"Кукуруза вареная",c:"Гастрономия"},{b:"WTO",l:"Caribbean",n:"Лимон-Лайм",c:"Цитрусы"},{b:"WTO",l:"Caribbean",n:"Лимонный чизкейк",c:"Десерты"},{b:"WTO",l:"Caribbean",n:"Личи-Клубника",c:"Ягоды"},{b:"WTO",l:"Caribbean",n:"Малина",c:"Ягоды"},{b:"WTO",l:"Caribbean",n:"Манго",c:"Тропики"},{b:"WTO",l:"Caribbean",n:"Маракуйя",c:"Тропики"},{b:"WTO",l:"Caribbean",n:"Мармеладная кола",c:"Прочее"},{b:"WTO",l:"Caribbean",n:"Молочное печенье",c:"Десерты"},{b:"WTO",l:"Caribbean",n:"Мохито",c:"Алкоголь"},{b:"WTO",l:"Caribbean",n:"Мятная жвачка",c:"Травы"},{b:"WTO",l:"Caribbean",n:"Ориджинал (безаромка)",c:"Безарома"},{b:"WTO",l:"Caribbean",n:"Персик",c:"Фрукты"},{b:"WTO",l:"Caribbean",n:"Помело",c:"Цитрусы"},{b:"WTO",l:"Caribbean",n:"Порто",c:"Алкоголь"},{b:"WTO",l:"Caribbean",n:"Ром-баба",c:"Десерты"},{b:"WTO",l:"Caribbean",n:"Сицилийский апельсин",c:"Цитрусы"},{b:"WTO",l:"Caribbean",n:"Сливочные вафли",c:"Десерты"},{b:"WTO",l:"Caribbean",n:"Тропик",c:"Тропики"},{b:"WTO",l:"Caribbean",n:"Фруктовый пунш",c:"Фрукты"},{b:"WTO",l:"Caribbean",n:"Чёрная смородина",c:"Ягоды"},
+    {b:"WTO",l:"Nicaraguan",n:"Арахис",c:"Орехи"},{b:"WTO",l:"Nicaraguan",n:"Арбуз",c:"Фрукты"},{b:"WTO",l:"Nicaraguan",n:"Гуава",c:"Тропики"},{b:"WTO",l:"Nicaraguan",n:"Джин микс",c:"Алкоголь"},{b:"WTO",l:"Nicaraguan",n:"Дыня",c:"Фрукты"},{b:"WTO",l:"Nicaraguan",n:"Зелёный базилик",c:"Травы"},{b:"WTO",l:"Nicaraguan",n:"Земляника",c:"Ягоды"},{b:"WTO",l:"Nicaraguan",n:"Карамельный крем",c:"Десерты"},{b:"WTO",l:"Nicaraguan",n:"Клубника",c:"Ягоды"},{b:"WTO",l:"Nicaraguan",n:"Крыжовник",c:"Ягоды"},{b:"WTO",l:"Nicaraguan",n:"Лимон-Лайм",c:"Цитрусы"},{b:"WTO",l:"Nicaraguan",n:"Лимонный чизкейк",c:"Десерты"},{b:"WTO",l:"Nicaraguan",n:"Личи-Клубника",c:"Ягоды"},{b:"WTO",l:"Nicaraguan",n:"Малина",c:"Ягоды"},{b:"WTO",l:"Nicaraguan",n:"Манго",c:"Тропики"},{b:"WTO",l:"Nicaraguan",n:"Маракуйя",c:"Тропики"},{b:"WTO",l:"Nicaraguan",n:"Мармеладная кола",c:"Прочее"},{b:"WTO",l:"Nicaraguan",n:"Молочное печенье",c:"Десерты"},{b:"WTO",l:"Nicaraguan",n:"Мохито",c:"Алкоголь"},{b:"WTO",l:"Nicaraguan",n:"Мятные леденцы",c:"Травы"},{b:"WTO",l:"Nicaraguan",n:"Ориджинал (безаромка)",c:"Безарома"},{b:"WTO",l:"Nicaraguan",n:"Персик",c:"Фрукты"},{b:"WTO",l:"Nicaraguan",n:"Помело",c:"Цитрусы"},{b:"WTO",l:"Nicaraguan",n:"Порто",c:"Алкоголь"},{b:"WTO",l:"Nicaraguan",n:"Ром-баба",c:"Десерты"},{b:"WTO",l:"Nicaraguan",n:"Сицилийский апельсин",c:"Цитрусы"},{b:"WTO",l:"Nicaraguan",n:"Сливочные вафли",c:"Десерты"},{b:"WTO",l:"Nicaraguan",n:"Тропик",c:"Тропики"},{b:"WTO",l:"Nicaraguan",n:"Фруктовый пунш",c:"Фрукты"},
+    {b:"WTO",l:"Italy",n:"Виноград Лабруска",c:"Фрукты"},{b:"WTO",l:"Italy",n:"Вишня (IX кругов ада)",c:"Ягоды"},{b:"WTO",l:"Italy",n:"Грейпфрут",c:"Цитрусы"},{b:"WTO",l:"Italy",n:"Зелёный базилик",c:"Травы"},{b:"WTO",l:"Italy",n:"Карамельный попкорн (IX кругов ада)",c:"Десерты"},{b:"WTO",l:"Italy",n:"Кокосовое печенье",c:"Десерты"},{b:"WTO",l:"Italy",n:"Кофе",c:"Десерты"},{b:"WTO",l:"Italy",n:"Ламбруско",c:"Алкоголь"},{b:"WTO",l:"Italy",n:"Лемонграсс",c:"Травы"},{b:"WTO",l:"Italy",n:"Лимонный бисквит (IX кругов ада)",c:"Десерты"},{b:"WTO",l:"Italy",n:"Лимонный ликер (IX кругов ада)",c:"Алкоголь"},{b:"WTO",l:"Italy",n:"Медовый сандал Styx (IX кругов ада)",c:"Парфюм"},{b:"WTO",l:"Italy",n:"Ориджинал (безаромка)",c:"Безарома"},{b:"WTO",l:"Italy",n:"Орхидея и Ваниль",c:"Цветы"},{b:"WTO",l:"Italy",n:"Пармезан",c:"Гастрономия"},{b:"WTO",l:"Italy",n:"Персик Лайм Гуава (IX кругов ада)",c:"Фрукты"},{b:"WTO",l:"Italy",n:"Порчини (белые грибы)",c:"Гастрономия"},{b:"WTO",l:"Italy",n:"Ревень (IX кругов ада)",c:"Травы"},{b:"WTO",l:"Italy",n:"Сирень (IX кругов ада)",c:"Цветы"},{b:"WTO",l:"Italy",n:"Сицилийский апельсин",c:"Цитрусы"},{b:"WTO",l:"Italy",n:"Танжерин",c:"Цитрусы"},{b:"WTO",l:"Italy",n:"Тирамису",c:"Десерты"},{b:"WTO",l:"Italy",n:"Томаты",c:"Гастрономия"},{b:"WTO",l:"Italy",n:"Фруктовый Тегуаньинь (IX кругов ада)",c:"Чай"},{b:"WTO",l:"Italy",n:"Цветы апельсина",c:"Цветы"},{b:"WTO",l:"Italy",n:"Чёрный трюфель",c:"Гастрономия"},{b:"WTO",l:"Italy",n:"Яблочный штрудель",c:"Десерты"},
+    {b:"WTO",l:"Tanzania",n:"Африканские специи",c:"Специи"},{b:"WTO",l:"Tanzania",n:"Бергамот",c:"Чай"},{b:"WTO",l:"Tanzania",n:"Вяленые томаты",c:"Гастрономия"},{b:"WTO",l:"Tanzania",n:"Зелёный базилик",c:"Травы"},{b:"WTO",l:"Tanzania",n:"Кипарис",c:"Травы"},{b:"WTO",l:"Tanzania",n:"Кокос",c:"Тропики"},{b:"WTO",l:"Tanzania",n:"Копчёная ваниль",c:"Десерты"},{b:"WTO",l:"Tanzania",n:"Красный банан",c:"Тропики"},{b:"WTO",l:"Tanzania",n:"Лосось гриль",c:"Гастрономия"},{b:"WTO",l:"Tanzania",n:"Мраморная говядина гриль",c:"Гастрономия"},{b:"WTO",l:"Tanzania",n:"Ориджинал (безаромка)",c:"Безарома"},{b:"WTO",l:"Tanzania",n:"Перечная мята",c:"Травы"},{b:"WTO",l:"Tanzania",n:"Ред Хот Чили (Red Hot Chili)",c:"Специи"},{b:"WTO",l:"Tanzania",n:"Розовый ананас",c:"Тропики"},{b:"WTO",l:"Tanzania",n:"Ром",c:"Алкоголь"},{b:"WTO",l:"Tanzania",n:"Сицилийский апельсин",c:"Цитрусы"},{b:"WTO",l:"Tanzania",n:"Сыр Маасдам",c:"Гастрономия"},
+    {b:"WTO",l:"Ultimate Organic",n:"Горный чабрец",c:"Травы"},{b:"WTO",l:"Ultimate Organic",n:"Саган-дайля",c:"Травы"},{b:"WTO",l:"Ultimate Organic",n:"Чёрный кориандр",c:"Специи"},{b:"WTO",l:"Ultimate Organic",n:"Чёрный перец",c:"Специи"},{b:"WTO",l:"Ultimate Organic",n:"Шишки хмеля (Голландский хмель)",c:"Травы"},
+    {b:"База",l:"Полегче",n:"Белый чай",c:"Чай"},{b:"База",l:"Полегче",n:"БОМБЕЙ (лимитка)",c:"Специи"},{b:"База",l:"Полегче",n:"Жимолость",c:"Ягоды"},{b:"База",l:"Полегче",n:"Манго",c:"Тропики"},{b:"База",l:"Полегче",n:"Минеральная вода",c:"Прочее"},{b:"База",l:"Полегче",n:"Молоко",c:"Десерты"},{b:"База",l:"Полегче",n:"Молочный шоколад",c:"Десерты"},{b:"База",l:"Полегче",n:"Одуванчик",c:"Цветы"},{b:"База",l:"Полегче",n:"ПАН (лимитка)",c:"Специи"},{b:"База",l:"Полегче",n:"Попкорн",c:"Десерты"},{b:"База",l:"Полегче",n:"Сливочное масло",c:"Гастрономия"},{b:"База",l:"Полегче",n:"Тархун",c:"Травы"},{b:"База",l:"Полегче",n:"Фейхоа",c:"Тропики"},{b:"База",l:"Полегче",n:"Цветы груши (лимитка)",c:"Цветы"},
+    {b:"База",l:"Покрепче",n:"Апельсин",c:"Цитрусы"},{b:"База",l:"Покрепче",n:"Белый чай",c:"Чай"},{b:"База",l:"Покрепче",n:"Замша",c:"Парфюм"},{b:"База",l:"Покрепче",n:"Кардамон",c:"Специи"},{b:"База",l:"Покрепче",n:"Кашмир",c:"Специи"},{b:"База",l:"Покрепче",n:"Мускус",c:"Парфюм"},{b:"База",l:"Покрепче",n:"Орехи",c:"Орехи"},{b:"База",l:"Покрепче",n:"Пион",c:"Цветы"},{b:"База",l:"Покрепче",n:"Пихта",c:"Травы"},{b:"База",l:"Покрепче",n:"Пудра",c:"Парфюм"},{b:"База",l:"Покрепче",n:"Роза (лимитка)",c:"Цветы"},{b:"База",l:"Покрепче",n:"Фисташка",c:"Орехи"},
+    {b:"Наш",l:"White",n:"777 (Смородина, Апельсин, Виноград)",c:"Ягоды"},{b:"Наш",l:"White",n:"Lady Secret (Персик, Манго, Ягоды, Холодок)",c:"Тропики"},{b:"Наш",l:"White",n:"Pan (Индийские специи)",c:"Специи"},{b:"Наш",l:"White",n:"Sub-Zero (Холодок)",c:"Прочее"},{b:"Наш",l:"White",n:"Swittles (Фруктовое драже)",c:"Десерты"},{b:"Наш",l:"White",n:"Абрикос",c:"Фрукты"},{b:"Наш",l:"White",n:"Алоэ Клубника",c:"Ягоды"},{b:"Наш",l:"White",n:"Амброзия",c:"Фрукты"},{b:"Наш",l:"White",n:"Ананас",c:"Тропики"},{b:"Наш",l:"White",n:"Ананас Лайм Ром",c:"Алкоголь"},{b:"Наш",l:"White",n:"Ананас Фейхоа",c:"Тропики"},{b:"Наш",l:"White",n:"Арахисовая Паста",c:"Орехи"},{b:"Наш",l:"White",n:"Арбуз",c:"Фрукты"},{b:"Наш",l:"White",n:"Арбуз Дыня",c:"Фрукты"},{b:"Наш",l:"White",n:"Арбуз Ягоды",c:"Ягоды"},{b:"Наш",l:"White",n:"Базилик Лайм",c:"Травы"},{b:"Наш",l:"White",n:"Банан",c:"Тропики"},{b:"Наш",l:"White",n:"Барбарис",c:"Ягоды"},{b:"Наш",l:"White",n:"Баттерскотч",c:"Десерты"},{b:"Наш",l:"White",n:"Белая Клубника",c:"Ягоды"},{b:"Наш",l:"White",n:"Берёзовый Сок",c:"Травы"},{b:"Наш",l:"White",n:"Бренди",c:"Алкоголь"},{b:"Наш",l:"White",n:"Вафли",c:"Десерты"},{b:"Наш",l:"White",n:"Виноград Мята",c:"Фрукты"},{b:"Наш",l:"White",n:"Виноградный напиток",c:"Фрукты"},{b:"Наш",l:"White",n:"Вишнёвая газировка",c:"Ягоды"},{b:"Наш",l:"White",n:"Гаспачо (Томаты)",c:"Гастрономия"},{b:"Наш",l:"White",n:"Голубика",c:"Ягоды"},{b:"Наш",l:"White",n:"Гранат",c:"Фрукты"},{b:"Наш",l:"White",n:"Гранат Виноград",c:"Фрукты"},{b:"Наш",l:"White",n:"Грейпфрут",c:"Цитрусы"},{b:"Наш",l:"White",n:"Грут (Древесная кора)",c:"Травы"},{b:"Наш",l:"White",n:"Груша",c:"Фрукты"},{b:"Наш",l:"White",n:"Груша Горгонзола",c:"Гастрономия"},{b:"Наш",l:"White",n:"Гуанабана",c:"Тропики"},{b:"Наш",l:"White",n:"Дыня",c:"Фрукты"},{b:"Наш",l:"White",n:"Дыня Йогурт",c:"Десерты"},{b:"Наш",l:"White",n:"Ёлки Ягоды Ананас",c:"Травы"},{b:"Наш",l:"White",n:"Зелёное Яблоко (Без аниса)",c:"Фрукты"},{b:"Наш",l:"White",n:"Зелёный Чай",c:"Чай"},{b:"Наш",l:"White",n:"Земляника",c:"Ягоды"},{b:"Наш",l:"White",n:"Индиго (Черника, Малина, Бузина)",c:"Ягоды"},{b:"Наш",l:"White",n:"Ириска",c:"Десерты"},{b:"Наш",l:"White",n:"Йошта",c:"Ягоды"},{b:"Наш",l:"White",n:"Кактус Помело",c:"Травы"},{b:"Наш",l:"White",n:"Карамель Цитрус",c:"Десерты"},{b:"Наш",l:"White",n:"Кашмир Гуава",c:"Специи"},{b:"Наш",l:"White",n:"Квас",c:"Прочее"},{b:"Наш",l:"White",n:"Киви",c:"Тропики"},{b:"Наш",l:"White",n:"Киви Сельдерей",c:"Тропики"},{b:"Наш",l:"White",n:"Кислая Малина",c:"Ягоды"},{b:"Наш",l:"White",n:"Кислый Ягодный",c:"Ягоды"},{b:"Наш",l:"White",n:"Клубника",c:"Ягоды"},{b:"Наш",l:"White",n:"Клубника Ананас",c:"Ягоды"},{b:"Наш",l:"White",n:"Клубника Огурец",c:"Ягоды"},{b:"Наш",l:"White",n:"Кокос",c:"Тропики"},{b:"Наш",l:"White",n:"Кола Карамель",c:"Прочее"},{b:"Наш",l:"White",n:"Крыжовник",c:"Ягоды"},{b:"Наш",l:"White",n:"Лаванда Фейхоа",c:"Цветы"},{b:"Наш",l:"White",n:"Лавандовый Тоник",c:"Цветы"},{b:"Наш",l:"White",n:"Ледяной Арбуз",c:"Фрукты"},{b:"Наш",l:"White",n:"Лимон",c:"Цитрусы"},{b:"Наш",l:"White",n:"Лимончелло",c:"Алкоголь"},{b:"Наш",l:"White",n:"Липтон",c:"Чай"},{b:"Наш",l:"White",n:"Личи",c:"Тропики"},{b:"Наш",l:"White",n:"Май Тай",c:"Алкоголь"},{b:"Наш",l:"White",n:"Малина",c:"Ягоды"},{b:"Наш",l:"White",n:"Мамба (Фруктовая Конфета)",c:"Десерты"},{b:"Наш",l:"White",n:"Манго",c:"Тропики"},{b:"Наш",l:"White",n:"Манго Киви",c:"Тропики"},{b:"Наш",l:"White",n:"Мандарин",c:"Цитрусы"},{b:"Наш",l:"White",n:"Маракуйя",c:"Тропики"},{b:"Наш",l:"White",n:"Маракуйя Авокадо",c:"Тропики"},{b:"Наш",l:"White",n:"Мараскино Черри",c:"Ягоды"},{b:"Наш",l:"White",n:"Мультифрукт",c:"Фрукты"},{b:"Наш",l:"White",n:"Оазис",c:"Прочее"},{b:"Наш",l:"White",n:"Папайя",c:"Тропики"},{b:"Наш",l:"White",n:"Пахлава (Выпечка на розовой воде)",c:"Десерты"},{b:"Наш",l:"White",n:"Персидская Выпечка",c:"Десерты"},{b:"Наш",l:"White",n:"Персик",c:"Фрукты"},{b:"Наш",l:"White",n:"Питахайя",c:"Тропики"},{b:"Наш",l:"White",n:"Последний Самурай",c:"Прочее"},{b:"Наш",l:"White",n:"Рамбутан",c:"Тропики"},{b:"Наш",l:"White",n:"Рондо",c:"Травы"},{b:"Наш",l:"White",n:"Сбитень",c:"Специи"},{b:"Наш",l:"White",n:"Сливочное Масло",c:"Гастрономия"},{b:"Наш",l:"White",n:"Смородина Чабрец",c:"Ягоды"},{b:"Наш",l:"White",n:"Таёжный Чай",c:"Чай"},{b:"Наш",l:"White",n:"Тархун",c:"Травы"},{b:"Наш",l:"White",n:"Холлс",c:"Травы"},{b:"Наш",l:"White",n:"Черёмуха",c:"Ягоды"},{b:"Наш",l:"White",n:"Черника",c:"Ягоды"},{b:"Наш",l:"White",n:"Чернослив Кедр",c:"Фрукты"},{b:"Наш",l:"White",n:"Черри Сода",c:"Ягоды"},{b:"Наш",l:"White",n:"Чупа Чупс",c:"Десерты"},{b:"Наш",l:"White",n:"Юбилейное Печенье",c:"Десерты"},{b:"Наш",l:"White",n:"Юпи",c:"Прочее"},{b:"Наш",l:"White",n:"Ягодный",c:"Ягоды"},{b:"Наш",l:"White",n:"Ягодный Милкшейк",c:"Десерты"},
+    {b:"Наш",l:"Black",n:"Swittles (Фруктовое драже)",c:"Десерты"},{b:"Наш",l:"Black",n:"Ананас",c:"Тропики"},{b:"Наш",l:"Black",n:"Апельсин Ваниль",c:"Цитрусы"},{b:"Наш",l:"Black",n:"Арбуз",c:"Фрукты"},{b:"Наш",l:"Black",n:"Гвоздика",c:"Специи"},{b:"Наш",l:"Black",n:"Голубика",c:"Ягоды"},{b:"Наш",l:"Black",n:"Грейпфрут",c:"Цитрусы"},{b:"Наш",l:"Black",n:"Груша Фисташка",c:"Фрукты"},{b:"Наш",l:"Black",n:"Зелёный Чай",c:"Чай"},{b:"Наш",l:"Black",n:"Земляника Лемонграсс",c:"Ягоды"},{b:"Наш",l:"Black",n:"Инжир Лимон Грецкий Орех",c:"Фрукты"},{b:"Наш",l:"Black",n:"Квас",c:"Прочее"},{b:"Наш",l:"Black",n:"Кислая Вишня",c:"Ягоды"},{b:"Наш",l:"Black",n:"Кислая Малина",c:"Ягоды"},{b:"Наш",l:"Black",n:"Клубника",c:"Ягоды"},{b:"Наш",l:"Black",n:"Кокос Лемонграсс Лайм",c:"Тропики"},{b:"Наш",l:"Black",n:"Кола",c:"Прочее"},{b:"Наш",l:"Black",n:"Корица",c:"Специи"},{b:"Наш",l:"Black",n:"Красная Смородина",c:"Ягоды"},{b:"Наш",l:"Black",n:"Лаванда",c:"Цветы"},{b:"Наш",l:"Black",n:"Леденцы Лимон Дыня",c:"Цитрусы"},{b:"Наш",l:"Black",n:"Лимон Лайм",c:"Цитрусы"},{b:"Наш",l:"Black",n:"Малина Личи Базилик",c:"Ягоды"},{b:"Наш",l:"Black",n:"Манго Маракуйя",c:"Тропики"},{b:"Наш",l:"Black",n:"Манго Перец",c:"Тропики"},{b:"Наш",l:"Black",n:"Персик",c:"Фрукты"},{b:"Наш",l:"Black",n:"Песочное Печенье",c:"Десерты"},{b:"Наш",l:"Black",n:"Сандал",c:"Парфюм"},{b:"Наш",l:"Black",n:"Слива Абрикос",c:"Фрукты"},{b:"Наш",l:"Black",n:"Таёжный Чай",c:"Чай"},{b:"Наш",l:"Black",n:"Торфяной Виски",c:"Алкоголь"},{b:"Наш",l:"Black",n:"Укроп",c:"Гастрономия"},{b:"Наш",l:"Black",n:"Урал (Можжевельник, Ягоды, Мята)",c:"Травы"},{b:"Наш",l:"Black",n:"Хреновуха",c:"Алкоголь"},{b:"Наш",l:"Black",n:"Чёрная Смородина",c:"Ягоды"},{b:"Наш",l:"Black",n:"Черника Ромашка",c:"Ягоды"},{b:"Наш",l:"Black",n:"Чупа Энерджи (Энергетик Бабл Гам)",c:"Прочее"},{b:"Наш",l:"Black",n:"Шалфей",c:"Травы"},{b:"Наш",l:"Black",n:"Яблоко Бузина",c:"Фрукты"},{b:"Наш",l:"Black",n:"Ягодный",c:"Ягоды"},
+    {b:"Наш",l:"Bliss",n:"Love Shot (Маракуйя, арбуз, лимон, холодок)",c:"Тропики"},{b:"Наш",l:"Bliss",n:"Pink Shot (Грейпфрут, клубника, малина)",c:"Цитрусы"},{b:"Наш",l:"Bliss",n:"Super Ice (Холодок)",c:"Прочее"},{b:"Наш",l:"Bliss",n:"Арбузная жвачка",c:"Десерты"},{b:"Наш",l:"Bliss",n:"Базилик",c:"Травы"},{b:"Наш",l:"Bliss",n:"Бельгийские вафли",c:"Десерты"},{b:"Наш",l:"Bliss",n:"Вишня",c:"Ягоды"},{b:"Наш",l:"Bliss",n:"Груша",c:"Фрукты"},{b:"Наш",l:"Bliss",n:"Дыня",c:"Фрукты"},{b:"Наш",l:"Bliss",n:"Киви",c:"Тропики"},{b:"Наш",l:"Bliss",n:"Кислая бузина",c:"Ягоды"},{b:"Наш",l:"Bliss",n:"Кислая малина",c:"Ягоды"},{b:"Наш",l:"Bliss",n:"Кислая смородина",c:"Ягоды"},{b:"Наш",l:"Bliss",n:"Кислое яблоко",c:"Фрукты"},{b:"Наш",l:"Bliss",n:"Кислый Swittles (Скитлз)",c:"Десерты"},{b:"Наш",l:"Bliss",n:"Клубничный мильфей",c:"Десерты"},{b:"Наш",l:"Bliss",n:"Кокос",c:"Тропики"},{b:"Наш",l:"Bliss",n:"Красный виноград",c:"Фрукты"},{b:"Наш",l:"Bliss",n:"Лайм",c:"Цитрусы"},{b:"Наш",l:"Bliss",n:"Лимон",c:"Цитрусы"},{b:"Наш",l:"Bliss",n:"Лимончелло",c:"Алкоголь"},{b:"Наш",l:"Bliss",n:"Малина",c:"Ягоды"},{b:"Наш",l:"Bliss",n:"Малиновая кола",c:"Прочее"},{b:"Наш",l:"Bliss",n:"Манго",c:"Тропики"},{b:"Наш",l:"Bliss",n:"Манго Ромашка",c:"Тропики"},{b:"Наш",l:"Bliss",n:"Маракуйя",c:"Тропики"},{b:"Наш",l:"Bliss",n:"Персик Йогурт",c:"Десерты"},{b:"Наш",l:"Bliss",n:"Помело",c:"Цитрусы"},{b:"Наш",l:"Bliss",n:"Сливки 33%",c:"Десерты"},{b:"Наш",l:"Bliss",n:"Сливочный крем",c:"Десерты"},{b:"Наш",l:"Bliss",n:"Спайси чай (Пряный чай с молоком)",c:"Чай"},{b:"Наш",l:"Bliss",n:"Тропический смузи",c:"Тропики"},{b:"Наш",l:"Bliss",n:"Хвоя",c:"Травы"},{b:"Наш",l:"Bliss",n:"Черничный сорбет",c:"Ягоды"},{b:"Наш",l:"Bliss",n:"Ягодный смузи",c:"Ягоды"},{b:"Наш",l:"Bliss",n:"Ягодный сорбет",c:"Ягоды"},
+    {b:"Наш",l:"Cigar",n:"Абсент",c:"Алкоголь"},{b:"Наш",l:"Cigar",n:"Ананас",c:"Тропики"},{b:"Наш",l:"Cigar",n:"Апельсин",c:"Цитрусы"},{b:"Наш",l:"Cigar",n:"Арахис",c:"Орехи"},{b:"Наш",l:"Cigar",n:"База",c:"Безарома"},{b:"Наш",l:"Cigar",n:"Белое вино",c:"Алкоголь"},{b:"Наш",l:"Cigar",n:"Белый чай",c:"Чай"},{b:"Наш",l:"Cigar",n:"Виноград",c:"Фрукты"},{b:"Наш",l:"Cigar",n:"Вишня",c:"Ягоды"},{b:"Наш",l:"Cigar",n:"Грецкий орех",c:"Орехи"},{b:"Наш",l:"Cigar",n:"Джин",c:"Алкоголь"},{b:"Наш",l:"Cigar",n:"Земляника",c:"Ягоды"},{b:"Наш",l:"Cigar",n:"Карамель",c:"Десерты"},{b:"Наш",l:"Cigar",n:"Коньяк",c:"Алкоголь"},{b:"Наш",l:"Cigar",n:"Корохо (No Aroma)",c:"Безарома"},{b:"Наш",l:"Cigar",n:"Криолло 98 (No Aroma)",c:"Безарома"},{b:"Наш",l:"Cigar",n:"Кубита Колумбия (No Aroma)",c:"Безарома"},{b:"Наш",l:"Cigar",n:"Лайм",c:"Цитрусы"},{b:"Наш",l:"Cigar",n:"Малина",c:"Ягоды"},{b:"Наш",l:"Cigar",n:"Манго",c:"Тропики"},{b:"Наш",l:"Cigar",n:"Маракуйя",c:"Тропики"},{b:"Наш",l:"Cigar",n:"Мёд",c:"Десерты"},{b:"Наш",l:"Cigar",n:"Морковный фреш",c:"Гастрономия"},{b:"Наш",l:"Cigar",n:"Олор Доминикано (No Aroma)",c:"Безарома"},{b:"Наш",l:"Cigar",n:"Орехи",c:"Орехи"},{b:"Наш",l:"Cigar",n:"Пилото Кубано (No Aroma)",c:"Безарома"},{b:"Наш",l:"Cigar",n:"Розмарин",c:"Травы"},{b:"Наш",l:"Cigar",n:"Розмарин-чабрец",c:"Травы"},{b:"Наш",l:"Cigar",n:"Смородина",c:"Ягоды"},{b:"Наш",l:"Cigar",n:"Сухофрукты",c:"Фрукты"},{b:"Наш",l:"Cigar",n:"Т13 (No Aroma)",c:"Безарома"},{b:"Наш",l:"Cigar",n:"Чёрный перец",c:"Специи"},{b:"Наш",l:"Cigar",n:"Шоколад",c:"Десерты"},{b:"Наш",l:"Cigar",n:"Ягодный морс (Брусника-клюква)",c:"Ягоды"},
+    {b:"Сарма",l:"Классика",n:"Ананасовый Сок",c:"Тропики"},{b:"Сарма",l:"Классика",n:"Арбузный мармелад",c:"Десерты"},{b:"Сарма",l:"Классика",n:"Бабл Гам",c:"Десерты"},{b:"Сарма",l:"Классика",n:"Байкал",c:"Травы"},{b:"Сарма",l:"Классика",n:"Байкальская Клубника",c:"Ягоды"},{b:"Сарма",l:"Классика",n:"Брусника-Клюква",c:"Ягоды"},{b:"Сарма",l:"Классика",n:"Виноградный Сок",c:"Фрукты"},{b:"Сарма",l:"Классика",n:"Голубика",c:"Ягоды"},{b:"Сарма",l:"Классика",n:"Гранатовый Сок",c:"Фрукты"},{b:"Сарма",l:"Классика",n:"Грейпфрутовый Сок",c:"Цитрусы"},{b:"Сарма",l:"Классика",n:"Дачная Груша",c:"Фрукты"},{b:"Сарма",l:"Классика",n:"Деревенская Вишня",c:"Ягоды"},{b:"Сарма",l:"Классика",n:"Дыня",c:"Фрукты"},{b:"Сарма",l:"Классика",n:"Ёлка",c:"Травы"},{b:"Сарма",l:"Классика",n:"Зеленое Яблоко",c:"Фрукты"},{b:"Сарма",l:"Классика",n:"Зеленый Крыжовник",c:"Ягоды"},{b:"Сарма",l:"Классика",n:"Зима",c:"Прочее"},{b:"Сарма",l:"Классика",n:"Ирга",c:"Ягоды"},{b:"Сарма",l:"Классика",n:"Кедровый Пломбир",c:"Десерты"},{b:"Сарма",l:"Классика",n:"Княженика",c:"Ягоды"},{b:"Сарма",l:"Классика",n:"Кола",c:"Прочее"},{b:"Сарма",l:"Классика",n:"Компот из морошки",c:"Ягоды"},{b:"Сарма",l:"Классика",n:"Красное Яблоко",c:"Фрукты"},{b:"Сарма",l:"Классика",n:"Курага",c:"Фрукты"},{b:"Сарма",l:"Классика",n:"Лесная Малина",c:"Ягоды"},{b:"Сарма",l:"Классика",n:"Лимонад Буратино",c:"Десерты"},{b:"Сарма",l:"Классика",n:"Лимонад Тархун",c:"Травы"},{b:"Сарма",l:"Классика",n:"Лимонный Леденец",c:"Цитрусы"},{b:"Сарма",l:"Классика",n:"Мандарин",c:"Цитрусы"},{b:"Сарма",l:"Классика",n:"Мультифруктовый сок",c:"Фрукты"},{b:"Сарма",l:"Классика",n:"Облепиха-Апельсин",c:"Ягоды"},{b:"Сарма",l:"Классика",n:"Ореховое Молочко",c:"Орехи"},{b:"Сарма",l:"Классика",n:"Розовый Персик",c:"Фрукты"},{b:"Сарма",l:"Классика",n:"Ромашковое Варенье",c:"Цветы"},{b:"Сарма",l:"Классика",n:"Северная Черника",c:"Ягоды"},{b:"Сарма",l:"Классика",n:"Сирень",c:"Цветы"},{b:"Сарма",l:"Классика",n:"Смородиновый Морс",c:"Ягоды"},{b:"Сарма",l:"Классика",n:"Таежный Чай",c:"Чай"},{b:"Сарма",l:"Классика",n:"Холодный Чай",c:"Чай"},{b:"Сарма",l:"Классика",n:"Чабрец Байкальский",c:"Травы"},{b:"Сарма",l:"Классика",n:"Черёмуха",c:"Ягоды"},{b:"Сарма",l:"Классика",n:"Щавель",c:"Травы"},{b:"Сарма",l:"Классика",n:"Это База",c:"Безарома"},
+    {b:"Сарма",l:"360 легкая",n:"Азиатская Дыня",c:"Фрукты"},{b:"Сарма",l:"360 легкая",n:"Ананас",c:"Тропики"},{b:"Сарма",l:"360 легкая",n:"Брусничное Пюре",c:"Ягоды"},{b:"Сарма",l:"360 легкая",n:"Ваниль",c:"Десерты"},{b:"Сарма",l:"360 легкая",n:"Виноградная Крем-Сода",c:"Десерты"},{b:"Сарма",l:"360 легкая",n:"Гуарана",c:"Тропики"},{b:"Сарма",l:"360 легкая",n:"Желтый Арбуз",c:"Фрукты"},{b:"Сарма",l:"360 легкая",n:"Киндер Шоколад",c:"Десерты"},{b:"Сарма",l:"360 легкая",n:"Клубника",c:"Ягоды"},{b:"Сарма",l:"360 легкая",n:"Кремовый Апельсин",c:"Цитрусы"},{b:"Сарма",l:"360 легкая",n:"Кубики Манго",c:"Тропики"},{b:"Сарма",l:"360 легкая",n:"Лимон-Лайм",c:"Цитрусы"},{b:"Сарма",l:"360 легкая",n:"Лимончелло",c:"Алкоголь"},{b:"Сарма",l:"360 легкая",n:"Личи",c:"Тропики"},{b:"Сарма",l:"360 легкая",n:"Малина",c:"Ягоды"},{b:"Сарма",l:"360 легкая",n:"Мелисса",c:"Травы"},{b:"Сарма",l:"360 легкая",n:"Пепси-Вишня",c:"Прочее"},{b:"Сарма",l:"360 легкая",n:"Пюре Маракуйи",c:"Тропики"},{b:"Сарма",l:"360 легкая",n:"Скиттлс",c:"Десерты"},{b:"Сарма",l:"360 легкая",n:"Смородина",c:"Ягоды"},{b:"Сарма",l:"360 легкая",n:"Тропический Милкшейк",c:"Десерты"},{b:"Сарма",l:"360 легкая",n:"Черника",c:"Ягоды"},{b:"Сарма",l:"360 легкая",n:"Шампанское",c:"Алкоголь"},
+    {b:"Сарма",l:"360 крепкая",n:"Ананас-Кокос",c:"Тропики"},{b:"Сарма",l:"360 крепкая",n:"Ананасовые Кусочки",c:"Тропики"},{b:"Сарма",l:"360 крепкая",n:"Арбуз-Ёлка",c:"Фрукты"},{b:"Сарма",l:"360 крепкая",n:"Бузина",c:"Ягоды"},{b:"Сарма",l:"360 крепкая",n:"Виноград-Гранат",c:"Фрукты"},{b:"Сарма",l:"360 крепкая",n:"Вишня",c:"Ягоды"},{b:"Сарма",l:"360 крепкая",n:"Горная Лаванда",c:"Цветы"},{b:"Сарма",l:"360 крепкая",n:"Гуава-Ваниль",c:"Тропики"},{b:"Сарма",l:"360 крепкая",n:"Джин",c:"Алкоголь"},{b:"Сарма",l:"360 крепкая",n:"Земляника",c:"Ягоды"},{b:"Сарма",l:"360 крепкая",n:"Киви",c:"Тропики"},{b:"Сарма",l:"360 крепкая",n:"Кукуруза-Паприка",c:"Гастрономия"},{b:"Сарма",l:"360 крепкая",n:"Малина-Вишня",c:"Ягоды"},{b:"Сарма",l:"360 крепкая",n:"Манго-Лайм",c:"Тропики"},{b:"Сарма",l:"360 крепкая",n:"Маракуйя",c:"Тропики"},{b:"Сарма",l:"360 крепкая",n:"Маргарита",c:"Алкоголь"},{b:"Сарма",l:"360 крепкая",n:"Облепиха-Роза",c:"Ягоды"},{b:"Сарма",l:"360 крепкая",n:"Огуречный Лимонад",c:"Гастрономия"},{b:"Сарма",l:"360 крепкая",n:"Персик",c:"Фрукты"},{b:"Сарма",l:"360 крепкая",n:"Персик-Молоко",c:"Фрукты"},{b:"Сарма",l:"360 крепкая",n:"Помело-Грейпфрут",c:"Цитрусы"},{b:"Сарма",l:"360 крепкая",n:"Смородина-Базилик",c:"Ягоды"},{b:"Сарма",l:"360 крепкая",n:"Содовая-Личи",c:"Тропики"},{b:"Сарма",l:"360 крепкая",n:"Фейхоа",c:"Тропики"},{b:"Сарма",l:"360 крепкая",n:"Яблоко-Карамель",c:"Фрукты"},
+    {b:"Хулиган",l:"Классика",n:"2016 (Лимонный пирог)",c:"Десерты"},{b:"Хулиган",l:"Классика",n:"Ba (Ромовая баба)",c:"Десерты"},{b:"Хулиган",l:"Классика",n:"Bali (Дыня с манго смузи)",c:"Тропики"},{b:"Хулиган",l:"Классика",n:"Ban (Банановое суфле)",c:"Десерты"},{b:"Хулиган",l:"Классика",n:"Bar (Барбарисовая конфета)",c:"Ягоды"},{b:"Хулиган",l:"Классика",n:"Bear / Медведь (Клубника с елкой)",c:"Ягоды"},{b:"Хулиган",l:"Классика",n:"Bella / Белла (Виноград Изабелла)",c:"Фрукты"},{b:"Хулиган",l:"Классика",n:"Berry Ninja (Лесные ягоды)",c:"Ягоды"},{b:"Хулиган",l:"Классика",n:"Black (Черные ягоды)",c:"Ягоды"},{b:"Хулиган",l:"Классика",n:"Boo (Яблоко-гранат)",c:"Фрукты"},{b:"Хулиган",l:"Классика",n:"Boss (Цветочный виски)",c:"Алкоголь"},{b:"Хулиган",l:"Классика",n:"Cherry Boom (Кислая вишня)",c:"Ягоды"},{b:"Хулиган",l:"Классика",n:"Cho (Апельсиновый фреш)",c:"Цитрусы"},{b:"Хулиган",l:"Классика",n:"Chudo (Абрикосовый йогурт)",c:"Десерты"},{b:"Хулиган",l:"Классика",n:"Crypto (Экзотическая газировка)",c:"Тропики"},{b:"Хулиган",l:"Классика",n:"Daa (Манго-эвкалипт)",c:"Тропики"},{b:"Хулиган",l:"Классика",n:"Dino (Мятная жвачка)",c:"Травы"},{b:"Хулиган",l:"Классика",n:"emergency services (Шоколад с перцем)",c:"Десерты"},{b:"Хулиган",l:"Классика",n:"FiFi (Орех-шоко-карамель)",c:"Орехи"},{b:"Хулиган",l:"Классика",n:"Green Queen (Мятный чай с медом)",c:"Чай"},{b:"Хулиган",l:"Классика",n:"Healthy (Лимон-имбирь)",c:"Цитрусы"},{b:"Хулиган",l:"Классика",n:"Juicy (Фруктовая жвачка)",c:"Десерты"},{b:"Хулиган",l:"Классика",n:"Koko / Коко (Мятный кокос)",c:"Тропики"},{b:"Хулиган",l:"Классика",n:"Kras (Персиковое вино)",c:"Алкоголь"},{b:"Хулиган",l:"Классика",n:"Lova Lova (Манговый чизкейк)",c:"Десерты"},{b:"Хулиган",l:"Классика",n:"Love (Смородина ромашка)",c:"Ягоды"},{b:"Хулиган",l:"Классика",n:"Mex (Ежевичная маргарита)",c:"Алкоголь"},{b:"Хулиган",l:"Классика",n:"Mystic (Кислая черника)",c:"Ягоды"},{b:"Хулиган",l:"Классика",n:"OG Club (Клубника-ревень)",c:"Ягоды"},{b:"Хулиган",l:"Классика",n:"Ogo (Сакура маракуйя)",c:"Цветы"},{b:"Хулиган",l:"Классика",n:"Old / Олд (Лимон с мятой)",c:"Цитрусы"},{b:"Хулиган",l:"Классика",n:"Panama (Фруктовый салатик)",c:"Фрукты"},{b:"Хулиган",l:"Классика",n:"Pink (Ягоды мангустин)",c:"Ягоды"},{b:"Хулиган",l:"Классика",n:"Pool (Кислый лимонад с гуавой)",c:"Тропики"},{b:"Хулиган",l:"Классика",n:"Rap Rose (Малиново-розовый лимонад)",c:"Ягоды"},{b:"Хулиган",l:"Классика",n:"Sila (Виноградный огурец)",c:"Гастрономия"},{b:"Хулиган",l:"Классика",n:"Sir (Воздушный рис)",c:"Десерты"},{b:"Хулиган",l:"Классика",n:"Sonik (Фруктовые кукурузные колечки)",c:"Десерты"},{b:"Хулиган",l:"Классика",n:"Suuuuu (Белый персик-апельсин)",c:"Фрукты"},{b:"Хулиган",l:"Классика",n:"Tano's (Кислая слива)",c:"Фрукты"},{b:"Хулиган",l:"Классика",n:"Tokyo (Клубничная матча)",c:"Чай"},{b:"Хулиган",l:"Классика",n:"Tropica (Тропический коктейль)",c:"Тропики"},{b:"Хулиган",l:"Классика",n:"True (Табачный микс)",c:"Безарома"},{b:"Хулиган",l:"Классика",n:"Turbo (Арбузно-дынная жвачка)",c:"Десерты"},{b:"Хулиган",l:"Классика",n:"Vampire / Вампир (Ягодный кисель)",c:"Ягоды"},{b:"Хулиган",l:"Классика",n:"Vera (Напиток с алоэ вера)",c:"Травы"},{b:"Хулиган",l:"Классика",n:"Vita (Клементин/мандарин)",c:"Цитрусы"},{b:"Хулиган",l:"Классика",n:"Young Bee (Кола со льдом)",c:"Прочее"},{b:"Хулиган",l:"Классика",n:"Адьёс (Ягоды в кокосе)",c:"Ягоды"},{b:"Хулиган",l:"Классика",n:"Бегемот (Бергамот-мандарин)",c:"Цитрусы"},{b:"Хулиган",l:"Классика",n:"Жорик (Грейпфрут-крыжовник)",c:"Цитрусы"},{b:"Хулиган",l:"Классика",n:"Клаб (Клубничная газировка)",c:"Ягоды"},{b:"Хулиган",l:"Классика",n:"Монстр (Ягодный попкорн)",c:"Десерты"},
+    {b:"Хулиган",l:"Поп",n:"Бэтс (Мандариновая кола)",c:"Прочее"},{b:"Хулиган",l:"Поп",n:"Вайс Сити (Гранатовый апероль)",c:"Алкоголь"},{b:"Хулиган",l:"Поп",n:"Гомер (Газировка виноград с алоэ)",c:"Фрукты"},{b:"Хулиган",l:"Поп",n:"Китана (Гранатовый чай)",c:"Чай"},{b:"Хулиган",l:"Поп",n:"Котя (Банановый ананас)",c:"Тропики"},{b:"Хулиган",l:"Поп",n:"Либерти (Апельсиновая мамба)",c:"Десерты"},{b:"Хулиган",l:"Поп",n:"Логан (Яблочная слива)",c:"Фрукты"},{b:"Хулиган",l:"Поп",n:"Марио (Апельсиновый шоколад)",c:"Десерты"},{b:"Хулиган",l:"Поп",n:"Нео (Тропический персик)",c:"Фрукты"},{b:"Хулиган",l:"Поп",n:"Паучок (Банановая клубника)",c:"Ягоды"},{b:"Хулиган",l:"Поп",n:"Скорпион (Персиковый чай)",c:"Чай"},{b:"Хулиган",l:"Поп",n:"Скуби (Цветочная малина)",c:"Ягоды"},{b:"Хулиган",l:"Поп",n:"Старк (Барбарисовая дыня)",c:"Фрукты"},{b:"Хулиган",l:"Поп",n:"Тор (Мятный арбуз)",c:"Фрукты"},{b:"Хулиган",l:"Поп",n:"Флеш (Медовая малина)",c:"Ягоды"},{b:"Хулиган",l:"Поп",n:"Харли (Розовый персик)",c:"Фрукты"},
+    {b:"Хулиган",l:"Хард",n:"Ba (Ромовая баба)",c:"Десерты"},{b:"Хулиган",l:"Хард",n:"Boss (Цветочный виски)",c:"Алкоголь"},{b:"Хулиган",l:"Хард",n:"Cherry Boom (Кислая вишня)",c:"Ягоды"},{b:"Хулиган",l:"Хард",n:"emergency services (Шоколад с перцем)",c:"Десерты"},{b:"Хулиган",l:"Хард",n:"Turbo (Арбузно-дынная жвачка)",c:"Десерты"},{b:"Хулиган",l:"Хард",n:"Vera (Напиток с Алоэ Вера)",c:"Травы"},{b:"Хулиган",l:"Хард",n:"Vita (Клементин / Мандарин)",c:"Цитрусы"},{b:"Хулиган",l:"Хард",n:"Абрикосовый йогурт (Чудо)",c:"Десерты"},{b:"Хулиган",l:"Хард",n:"Банановое суфле (Бан)",c:"Десерты"},{b:"Хулиган",l:"Хард",n:"Барбарисовая конфета (Бар)",c:"Ягоды"},{b:"Хулиган",l:"Хард",n:"Бегемот (Бергамот-Мандарин)",c:"Цитрусы"},{b:"Хулиган",l:"Хард",n:"Белла (Виноград изабелла)",c:"Фрукты"},{b:"Хулиган",l:"Хард",n:"Вампир (Ягодный кисель)",c:"Ягоды"},{b:"Хулиган",l:"Хард",n:"Виноградный огурец (Сила)",c:"Гастрономия"},{b:"Хулиган",l:"Хард",n:"Воздушный рис (Сир)",c:"Десерты"},{b:"Хулиган",l:"Хард",n:"Грейпфрут-крыжовник (Жорик)",c:"Цитрусы"},{b:"Хулиган",l:"Хард",n:"Дыня с манго смузи (Бали)",c:"Тропики"},{b:"Хулиган",l:"Хард",n:"Ежевичная Маргарита (Мекс)",c:"Алкоголь"},{b:"Хулиган",l:"Хард",n:"Кислая черника (Мистик)",c:"Ягоды"},{b:"Хулиган",l:"Хард",n:"Кислый лимонад с гуавой (Пул)",c:"Тропики"},{b:"Хулиган",l:"Хард",n:"Клубничная газировка (Клаб)",c:"Ягоды"},{b:"Хулиган",l:"Хард",n:"Клубничная матча (Токио)",c:"Чай"},{b:"Хулиган",l:"Хард",n:"Коко (Мятный кокос)",c:"Тропики"},{b:"Хулиган",l:"Хард",n:"Лесные ягоды (Берри ниндзя)",c:"Ягоды"},{b:"Хулиган",l:"Хард",n:"Лимон с мятой (Олд)",c:"Цитрусы"},{b:"Хулиган",l:"Хард",n:"Лимон-имбирь (Хелфи)",c:"Цитрусы"},{b:"Хулиган",l:"Хард",n:"Лимонный пирог (2016)",c:"Десерты"},{b:"Хулиган",l:"Хард",n:"Малиново-розовый лимонад (Реп Роуз)",c:"Ягоды"},{b:"Хулиган",l:"Хард",n:"Манго-эвкалипт (Даа)",c:"Тропики"},{b:"Хулиган",l:"Хард",n:"Манговый чизкейк (Лова Лова)",c:"Десерты"},{b:"Хулиган",l:"Хард",n:"Медведь (Клубника с ёлкой)",c:"Ягоды"},{b:"Хулиган",l:"Хард",n:"Мятная жвачка (Дино)",c:"Травы"},{b:"Хулиган",l:"Хард",n:"Мятный чай с медом (Грин Квин)",c:"Чай"},{b:"Хулиган",l:"Хард",n:"Орех-шоко-карамель (Фифи)",c:"Орехи"},{b:"Хулиган",l:"Хард",n:"Оуджи клаб (Клубника-ревень)",c:"Ягоды"},{b:"Хулиган",l:"Хард",n:"Панама (Фруктовый салатик)",c:"Фрукты"},{b:"Хулиган",l:"Хард",n:"Персиковое вино (Крас)",c:"Алкоголь"},{b:"Хулиган",l:"Хард",n:"Сакура-маракуйя (Ого)",c:"Цветы"},{b:"Хулиган",l:"Хард",n:"Смородина-ромашка (Лав)",c:"Ягоды"},{b:"Хулиган",l:"Хард",n:"Сууууу (Белый персик-апельсин)",c:"Фрукты"},{b:"Хулиган",l:"Хард",n:"Табачный микс (Тру)",c:"Безарома"},{b:"Хулиган",l:"Хард",n:"Танос (Кислая слива)",c:"Фрукты"},{b:"Хулиган",l:"Хард",n:"Тропический коктейль (Тропика)",c:"Тропики"},{b:"Хулиган",l:"Хард",n:"Фруктовая жвачка (Джуси)",c:"Десерты"},{b:"Хулиган",l:"Хард",n:"Фруктовые кукурузные колечки (Соник)",c:"Десерты"},{b:"Хулиган",l:"Хард",n:"Цветочный виски (Босс)",c:"Алкоголь"},{b:"Хулиган",l:"Хард",n:"Черные ягоды (Блек)",c:"Ягоды"},{b:"Хулиган",l:"Хард",n:"Чо (Апельсиновый фреш)",c:"Цитрусы"},{b:"Хулиган",l:"Хард",n:"Экзотическая газировка (Крипто)",c:"Тропики"},{b:"Хулиган",l:"Хард",n:"Яблоко-гранат (Буу)",c:"Фрукты"},{b:"Хулиган",l:"Хард",n:"Ягодный попкорн (Монстр)",c:"Десерты"},{b:"Хулиган",l:"Хард",n:"Ягоды в кокосе (Адьёс)",c:"Ягоды"},{b:"Хулиган",l:"Хард",n:"Ягоды-мангустин (Пинк)",c:"Ягоды"},{b:"Хулиган",l:"Хард",n:"Янг би (Кола со льдом)",c:"Прочее"},
+    {b:"Хулиган",l:"Зомби",n:"Кислая гранат",c:"Фрукты"},{b:"Хулиган",l:"Зомби",n:"Кислая лайм",c:"Цитрусы"},{b:"Хулиган",l:"Зомби",n:"Кислая малина",c:"Ягоды"},{b:"Хулиган",l:"Зомби",n:"Кислая маракуйя",c:"Тропики"},{b:"Хулиган",l:"Зомби",n:"Кислая смородина",c:"Ягоды"},{b:"Хулиган",l:"Зомби",n:"Кислый киви",c:"Тропики"},{b:"Хулиган",l:"Зомби",n:"Кислый мандарин",c:"Цитрусы"},{b:"Хулиган",l:"Зомби",n:"Кислый фейхоа",c:"Тропики"},
+    {b:"Хулиган",l:"Зомби Hard",n:"Кислая гранат",c:"Фрукты"},{b:"Хулиган",l:"Зомби Hard",n:"Кислая лайм",c:"Цитрусы"},{b:"Хулиган",l:"Зомби Hard",n:"Кислая малина",c:"Ягоды"},{b:"Хулиган",l:"Зомби Hard",n:"Кислая маракуйя",c:"Тропики"},{b:"Хулиган",l:"Зомби Hard",n:"Кислая смородина",c:"Ягоды"},{b:"Хулиган",l:"Зомби Hard",n:"Кислый киви",c:"Тропики"},{b:"Хулиган",l:"Зомби Hard",n:"Кислый мандарин",c:"Цитрусы"},{b:"Хулиган",l:"Зомби Hard",n:"Кислый фейхоа",c:"Тропики"}
+  ];
+
+  let customTobaccos = JSON.parse(localStorage.getItem('hookah_custom_v2') || '[]');
+  let savedMixes = JSON.parse(localStorage.getItem('hookah_mixes_v2') || '[]');
+  let gsUrl = localStorage.getItem('hookah_gs_url') || 'https://script.google.com/macros/s/AKfycbx9bfBpzXFKwOb43qPlSQ5tT_HXcsaNMgAeIpUEJc_vxcKSxZxAFg7-BcNxVTcpp7_6/exec';
+
+  let selectedDiscount = '0%';
+  let selectedStrength = 'Средний (5)';
+  let selectedBalance = 'Кисло-сладко';
+  let selectedFlavors = [];
+  let selectedBrands = [];
+  let selectedLines = {};
+  let bowlItems = [];
+  let selectedCool = ['Без холода'];
+  let selectedBowlType = 'Прямоток: Классика';
+  let selectedPack = 'Отступ';
+  let selectedHeat = 'Колодка';
+  let selectedCoal = '2-1';
+
+  const TASTE_LABELS = { 1: 'Кисло', 2: 'Кисло > Сладко', 3: 'Кисло-сладко', 4: 'Сладко > Кисло', 5: 'Сладко' };
+
+  function setStrength(val) {
+    document.getElementById('strengthSlider').value = val;
+    updateStrength(val);
+  }
+
+  function updateStrength(val) {
+    val = Number(val);
+    document.getElementById('strengthVal').textContent = val;
+    ['lbl-light', 'lbl-below', 'lbl-medium', 'lbl-above', 'lbl-strong'].forEach(id => document.getElementById(id).classList.remove('active'));
+    let lbl = 'Средний';
+    if (val <= 3) { lbl = 'Лёгкий'; document.getElementById('lbl-light').classList.add('active'); }
+    else if (val === 4) { lbl = 'Ниже сред.'; document.getElementById('lbl-below').classList.add('active'); }
+    else if (val <= 6) { lbl = 'Средний'; document.getElementById('lbl-medium').classList.add('active'); }
+    else if (val <= 8) { lbl = 'Выше сред.'; document.getElementById('lbl-above').classList.add('active'); }
+    else { lbl = 'Крепко'; document.getElementById('lbl-strong').classList.add('active'); }
+    selectedStrength = `${lbl} (${val})`;
+    document.getElementById('strengthTextTitle').textContent = selectedStrength;
+  }
+
+  function setTasteBalance(val) {
+    document.getElementById('tasteBalanceSlider').value = val;
+    updateTasteBalance(val);
+  }
+
+  function updateTasteBalance(val) {
+    val = Number(val);
+    selectedBalance = TASTE_LABELS[val];
+    document.getElementById('tasteBalanceTitle').textContent = selectedBalance;
+    for (let i = 1; i <= 5; i++) {
+      document.getElementById('tb-' + i).classList.toggle('active', i === val);
+    }
+  }
+
+  function setupSingleButtons(selector, onPick) {
+    const btns = document.querySelectorAll(selector);
+    btns.forEach(b => {
+      b.onclick = () => {
+        btns.forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        onPick(b.dataset.val);
+      };
+    });
+  }
+
+  function initUI() {
+    setupSingleButtons('#discountGroup .btn-option', v => selectedDiscount = v);
+    setupSingleButtons('.bowl-type-group .btn-option', v => selectedBowlType = v);
+    setupSingleButtons('#packGroup .btn-option', v => selectedPack = v);
+    setupSingleButtons('#heatGroup .btn-option', v => selectedHeat = v);
+    setupSingleButtons('#coalGroup .btn-option', v => selectedCoal = v);
+
+    const fg = document.getElementById('flavorsGroup');
+    fg.innerHTML = FLAVORS_15.map(f => `<button type="button" class="btn-option" data-val="${f}">${f}</button>`).join('');
+    fg.querySelectorAll('.btn-option').forEach(btn => {
+      btn.onclick = () => {
+        btn.classList.toggle('active');
+        const v = btn.dataset.val;
+        if (selectedFlavors.includes(v)) selectedFlavors = selectedFlavors.filter(x => x !== v);
+        else selectedFlavors.push(v);
+        renderFlavorSelect();
+      };
+    });
+
+    const bg = document.getElementById('brandsGroup');
+    bg.innerHTML = BRANDS_24.map(b => `<button type="button" class="btn-option" data-val="${b}">${b}</button>`).join('');
+    bg.querySelectorAll('.btn-option').forEach(btn => {
+      btn.onclick = () => {
+        btn.classList.toggle('active');
+        const b = btn.dataset.val;
+        if (selectedBrands.includes(b)) { selectedBrands = selectedBrands.filter(x => x !== b); delete selectedLines[b]; }
+        else selectedBrands.push(b);
+        renderSubBrands();
+        renderFlavorSelect();
+      };
+    });
+
+    const catSel = document.getElementById('customCatSel');
+    catSel.innerHTML = FLAVORS_15.map(c => `<option value="${c}">${c}</option>`).join('');
+    document.getElementById('brandListData').innerHTML = BRANDS_24.map(b => `<option value="${b}">`).join('');
+
+    const noneBtn = document.getElementById('coolNoneBtn');
+    const coolOpts = document.querySelectorAll('.cool-opt');
+    noneBtn.onclick = () => {
+      selectedCool = ['Без холода'];
+      noneBtn.classList.add('active');
+      coolOpts.forEach(c => c.classList.remove('active'));
+    };
+    coolOpts.forEach(btn => {
+      btn.onclick = () => {
+        noneBtn.classList.remove('active');
+        btn.classList.toggle('active');
+        selectedCool = Array.from(coolOpts).filter(c => c.classList.contains('active')).map(c => c.dataset.val);
+        if (!selectedCool.length) { selectedCool = ['Без холода']; noneBtn.classList.add('active'); }
+      };
+    });
+  }
+
+  function renderSubBrands() {
+    const box = document.getElementById('subBrandsBox');
+    const withLines = selectedBrands.filter(b => BRAND_LINES[b]);
+    if (!withLines.length) { box.innerHTML = ''; return; }
+    box.innerHTML = withLines.map(b => {
+      const lines = BRAND_LINES[b];
+      const cur = selectedLines[b] || '';
+      return `<div class="sub-brand-card">
+        <div class="sub-brand-title">${b} — линейка:</div>
+        <div class="sub-brand-btns">
+          <button type="button" class="btn-sub ${cur === '' ? 'active' : ''}" onclick="pickLine('${b}','')">Все</button>
+          ${lines.map(l => `<button type="button" class="btn-sub ${cur === l ? 'active' : ''}" onclick="pickLine('${b}','${l}')">${l}</button>`).join('')}
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function pickLine(brand, line) {
+    selectedLines[brand] = line;
+    renderSubBrands();
+    renderFlavorSelect();
+  }
+
+  function getAllTobaccos() { return [...BASE_TOBACCOS, ...customTobaccos]; }
+
+  function renderFlavorSelect() {
+    const all = getAllTobaccos();
+    document.getElementById('totalFlavorsBadge').textContent = all.length;
+    let pool = all.filter(t => {
+      if (selectedBrands.length && !selectedBrands.includes(t.b)) return false;
+      if (selectedLines[t.b] && t.l !== selectedLines[t.b]) return false;
+      return true;
+    });
+    pool.sort((a, b) => a.b.localeCompare(b.b, 'ru') || a.n.localeCompare(b.n, 'ru'));
+
+    const sel = document.getElementById('flavorSelect');
+    const fmt = t => `${t.b}${t.l ? ' (' + t.l + ')' : ''} — ${t.n}`;
+    if (selectedFlavors.length > 0) {
+      const rec = pool.filter(t => t.c && selectedFlavors.includes(t.c));
+      const rest = pool.filter(t => !t.c || !selectedFlavors.includes(t.c));
+      let html = rec.map(t => `<option value="${fmt(t).replace(/"/g,'&quot;')}">★ ${fmt(t)} [${t.c}]</option>`).join('');
+      if (rec.length && rest.length) html += `<option disabled>── Остальные вкусы ──</option>`;
+      html += rest.map(t => `<option value="${fmt(t).replace(/"/g,'&quot;')}">${fmt(t)}</option>`).join('');
+      sel.innerHTML = html || '<option value="">Нет вкусов</option>';
+    } else {
+      sel.innerHTML = pool.map(t => `<option value="${fmt(t).replace(/"/g,'&quot;')}">${fmt(t)}</option>`).join('') || '<option value="">Нет вкусов</option>';
+    }
+  }
+
+  function addToBowl(customLabel) {
+    const label = customLabel || document.getElementById('flavorSelect').value;
+    const pct = Number(document.getElementById('pctInput').value) || 0;
+    if (!label || pct <= 0) return;
+    bowlItems.push({ label, pct });
+    renderBowl();
+  }
+
+  function removeBowl(idx) { bowlItems.splice(idx, 1); renderBowl(); }
+
+  function renderBowl() {
+    const sum = bowlItems.reduce((a, b) => a + b.pct, 0);
+    const badge = document.getElementById('pctBadge');
+    badge.textContent = `${sum}% / 100%`;
+    badge.className = 'pct-badge ' + (sum === 100 ? 'pct-ok' : 'pct-warn');
+    document.getElementById('bowlList').innerHTML = bowlItems.map((it, i) =>
+      `<div class="bowl-item"><span><b>${it.pct}%</b> • ${it.label}</span><button type="button" class="btn-del" onclick="removeBowl(${i})">✕</button></div>`
+    ).join('');
+  }
+  function handleQuickSearch(q) {
+    const box = document.getElementById('quickResults');
+    const query = q.trim().toLowerCase();
+    if (!query) { box.classList.remove('open'); box.innerHTML = ''; return; }
+    const all = getAllTobaccos();
+    let matches = all.filter(t => t.b.toLowerCase().includes(query) || t.n.toLowerCase().includes(query) || (t.l && t.l.toLowerCase().includes(query)));
+    matches.sort((a, b) => {
+      if (selectedFlavors.length > 0) {
+        const diff = (selectedFlavors.includes(b.c) ? 1 : 0) - (selectedFlavors.includes(a.c) ? 1 : 0);
+        if (diff !== 0) return diff;
+      }
+      return a.b.localeCompare(b.b, 'ru') || a.n.localeCompare(b.n, 'ru');
+    });
+    box.innerHTML = matches.slice(0, 30).map(t => {
+      const lbl = `${t.b}${t.l ? ' (' + t.l + ')' : ''} — ${t.n}`;
+      const star = selectedFlavors.includes(t.c) ? '★ ' : '';
+      return `<div class="q-item" onclick="pickQuick('${lbl.replace(/'/g,"\\'")}')"><span>${star}${lbl}</span><span class="badge">${t.c || ''}</span></div>`;
+    }).join('') || '<div class="q-item" style="color:var(--muted)">Ничего не найдено</div>';
+    box.classList.add('open');
+  }
+
+  function pickQuick(lbl) {
+    addToBowl(lbl);
+    document.getElementById('quickSearchInp').value = '';
+    document.getElementById('quickResults').classList.remove('open');
+  }
+
+  function toggleCustomForm() {
+    const box = document.getElementById('customAddBox');
+    box.style.display = box.style.display === 'flex' ? 'none' : 'flex';
+  }
+
+  function saveCustomFlavor() {
+    const b = document.getElementById('customBrandInp').value.trim();
+    const l = document.getElementById('customLineInp').value.trim();
+    const c = document.getElementById('customCatSel').value;
+    const n = document.getElementById('customNameInp').value.trim();
+    if (!b || !n) return alert('Укажите бренд и название вкуса');
+    customTobaccos.push({ b, l, n, c });
+    localStorage.setItem('hookah_custom_v2', JSON.stringify(customTobaccos));
+    document.getElementById('customNameInp').value = '';
+    renderFlavorSelect();
+    addToBowl(`${b}${l ? ' (' + l + ')' : ''} — ${n}`);
+  }
+
+  function updateMastersDatalist() {
+    const masters = [...new Set(savedMixes.map(m => (m.master || '').trim()).filter(Boolean))];
+    const dl = document.getElementById('mastersDatalist');
+    if (dl) dl.innerHTML = masters.map(m => `<option value="${m.replace(/"/g, '&quot;')}">`).join('');
+  }
+
+  function clearDateFilter() {
+    document.getElementById('dateFilterInput').value = '';
+    renderSaved();
+  }
+
+  function resetForm() {
+    document.getElementById('guestInput').value = '';
+    document.getElementById('masterInput').value = '';
+    document.getElementById('guestDescInput').value = '';
+    selectedDiscount = '0%';
+    document.querySelectorAll('#discountGroup .btn-option').forEach(b => b.classList.toggle('active', b.dataset.val === '0%'));
+    setStrength(5);
+    setTasteBalance(3);
+    selectedFlavors = [];
+    document.querySelectorAll('#flavorsGroup .btn-option').forEach(b => b.classList.remove('active'));
+    selectedBrands = [];
+    selectedLines = {};
+    document.querySelectorAll('#brandsGroup .btn-option').forEach(b => b.classList.remove('active'));
+    renderSubBrands();
+    bowlItems = [];
+    document.getElementById('pctInput').value = 50;
+    document.getElementById('quickSearchInp').value = '';
+    document.getElementById('quickResults').classList.remove('open');
+    renderBowl();
+    renderFlavorSelect();
+    selectedCool = ['Без холода'];
+    document.getElementById('coolNoneBtn').classList.add('active');
+    document.querySelectorAll('.cool-opt').forEach(b => b.classList.remove('active'));
+    selectedBowlType = 'Прямоток: Классика';
+    document.querySelectorAll('.bowl-type-group .btn-option').forEach(b => b.classList.toggle('active', b.dataset.val === 'Прямоток: Классика'));
+    selectedPack = 'Отступ';
+    document.querySelectorAll('#packGroup .btn-option').forEach(b => b.classList.toggle('active', b.dataset.val === 'Отступ'));
+    selectedHeat = 'Колодка';
+    document.querySelectorAll('#heatGroup .btn-option').forEach(b => b.classList.toggle('active', b.dataset.val === 'Колодка'));
+    selectedCoal = '2-1';
+    document.querySelectorAll('#coalGroup .btn-option').forEach(b => b.classList.toggle('active', b.dataset.val === '2-1'));
+  }
+
+  function saveGuestMix() {
+    const name = document.getElementById('guestInput').value.trim() || 'Гость';
+    const master = document.getElementById('masterInput').value.trim();
+    const desc = document.getElementById('guestDescInput').value.trim();
+    const now = new Date();
+    const isoDate = now.toISOString().slice(0, 10);
+    const timeStr = now.toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    const item = {
+      id: Date.now(), isoDate, time: timeStr, name, master, discount: selectedDiscount, desc,
+      strength: `${selectedStrength} • ${selectedBalance}`,
+      flavors: selectedFlavors.join(', ') || 'Не указано',
+      brands: bowlItems.map(x => `${x.label} (${x.pct}%)`).join(' + ') || 'Не собрано',
+      cool: selectedCool.join(', '),
+      setup: `${selectedBowlType} | ${selectedPack} | ${selectedHeat} | Уголь: ${selectedCoal}`
+    };
+    savedMixes.unshift(item);
+    localStorage.setItem('hookah_mixes_v2', JSON.stringify(savedMixes));
+    updateMastersDatalist();
+    renderSaved();
+    resetForm();
+    if (gsUrl) {
+      document.getElementById('syncStatus').textContent = 'Отправка...';
+      fetch(gsUrl, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ action: 'add', item }) })
+        .then(() => document.getElementById('syncStatus').textContent = 'Синхронизировано')
+        .catch(() => document.getElementById('syncStatus').textContent = 'Ошибка сети');
+    }
+  }
+
+  function deleteMix(id) {
+    if (!confirm('Удалить запись?')) return;
+    savedMixes = savedMixes.filter(x => x.id !== id);
+    localStorage.setItem('hookah_mixes_v2', JSON.stringify(savedMixes));
+    renderSaved();
+    if (gsUrl) fetch(gsUrl, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ action: 'delete', id }) }).catch(() => {});
+  }
+
+  function renderSaved() {
+    updateMastersDatalist();
+    const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+    const dateVal = document.getElementById('dateFilterInput').value;
+    const list = savedMixes.filter(m => {
+      if (dateVal) {
+        const [y, mo, d] = dateVal.split('-');
+        const matchesCalendar = m.isoDate === dateVal || (m.time || '').includes(`${d}.${mo}.${y}`) || (m.time || '').includes(`${d}.${mo}`);
+        if (!matchesCalendar) return false;
+      }
+      if (!q) return true;
+      return (m.name || '').toLowerCase().includes(q) || (m.desc || '').toLowerCase().includes(q) || (m.master || '').toLowerCase().includes(q) || (m.time || '').toLowerCase().includes(q);
+    });
+    document.getElementById('count').textContent = list.length;
+    document.getElementById('savedList').innerHTML = list.map(m => `<div class="saved-item">
+      <div class="saved-info">
+        <div class="saved-header">
+          <strong>${m.name}</strong>
+          <span class="badge disc">Скидка ${m.discount || '0%'}</span>
+          ${m.master ? `<span class="badge">👨‍🔧 ${m.master}</span>` : ''}
+          <span class="badge">${m.strength}</span>
+          <span class="badge">${m.cool}</span>
+          <span style="font-size:11px;color:var(--muted);margin-left:auto;">${m.time || ''}</span>
+        </div>
+        ${m.desc ? `<div style="color:#d4d4d8;font-size:12px;margin-bottom:3px;">📝 ${m.desc}</div>` : ''}
+        <div class="saved-brands">💨 ${m.brands}</div>
+        ${m.setup ? `<div class="saved-meta">🏺 ${m.setup}</div>` : ''}
+        <div class="saved-meta">🎯 ${m.flavors}</div>
+      </div>
+      <button type="button" class="btn-del" onclick="deleteMix(${m.id})">✕</button>
+    </div>`).join('');
+  }
+
+  function toggleGsModal(open) {
+    if (open) document.getElementById('gsUrlInp').value = gsUrl;
+    document.getElementById('gsModal').classList.toggle('open', open);
+  }
+  function saveGsUrl() {
+    gsUrl = document.getElementById('gsUrlInp').value.trim();
+    localStorage.setItem('hookah_gs_url', gsUrl);
+    toggleGsModal(false);
+    syncFromGoogle();
+  }
+  function copyGsCode() {
+    navigator.clipboard.writeText(document.getElementById('gsCodePre').textContent).then(() => alert('Код скопирован!'));
+  }
+  async function syncFromGoogle() {
+    if (!gsUrl) { document.getElementById('syncStatus').textContent = 'Локально (нет ссылки)'; return; }
+    document.getElementById('syncStatus').textContent = 'Синхронизация...';
+    try {
+      const r = await fetch(gsUrl);
+      const d = await r.json();
+      if (d.status === 'ok' && Array.isArray(d.items)) {
+        const map = new Map();
+        d.items.forEach(x => map.set(String(x.id), x));
+        savedMixes.forEach(x => { if (!map.has(String(x.id))) map.set(String(x.id), x); });
+        savedMixes = Array.from(map.values()).sort((a, b) => Number(b.id) - Number(a.id));
+        localStorage.setItem('hookah_mixes_v2', JSON.stringify(savedMixes));
+        renderSaved();
+        document.getElementById('syncStatus').textContent = 'Синхронизировано';
+      } else { document.getElementById('syncStatus').textContent = 'Ошибка таблицы'; }
+    } catch (e) { document.getElementById('syncStatus').textContent = 'Нет связи'; }
+  }
+
+  initUI();
+  renderFlavorSelect();
+  renderSaved();
+  if (gsUrl) syncFromGoogle();
+</script>
+</body>
+</html>
